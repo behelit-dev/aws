@@ -6,68 +6,81 @@
   <title>AWN - Anime World News</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 0; background: #eaf6ff; color: #1b2a38; font-size: 14px; }
-    a { color: #0a6ebd; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .top { background: #1ea7ff; color: #fff; padding: 8px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .top h1 { margin: 0; font-size: 26px; letter-spacing: 2px; }
-    .top form { flex: 1; display: flex; min-width: 200px; }
-    .top input { flex: 1; padding: 8px 12px; border: none; border-radius: 4px 0 0 4px; font-size: 14px; }
-    .top button { padding: 8px 16px; border: none; background: #ff9f1c; color: #fff; font-weight: bold; border-radius: 0 4px 4px 0; cursor: pointer; }
-    .tabs { background: #0f86d6; padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; }
-    .tabs a { color: #fff; padding: 8px 12px; font-weight: bold; white-space: nowrap; }
-    .tabs a:hover { background: #0a6ebd; text-decoration: none; }
-    .page { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 12px; padding: 12px; max-width: 1200px; margin: 0 auto; }
-    @media (max-width: 800px) { .page { grid-template-columns: 1fr; } }
-    .box { background: #fff; border: 1px solid #bfe3ff; border-radius: 4px; }
-    .box h2 { margin: 0; padding: 6px 10px; font-size: 14px; background: #d6eeff; color: #0a6ebd; border-bottom: 2px solid #1ea7ff; }
-    .box ul { list-style: none; margin: 0; padding: 4px 10px; }
-    .box li { padding: 5px 0; border-bottom: 1px dotted #cfe6f7; }
-    .box li:last-child { border-bottom: none; }
-    .box li small { color: #7a8c9b; display: block; }
-    .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; padding: 8px; }
-    .poster { display: block; color: inherit; }
-    .poster img { width: 100%; height: 150px; object-fit: cover; display: block; border-radius: 3px; }
-    .poster p { margin: 2px 0 0; font-size: 12px; font-weight: bold; line-height: 1.2; }
-    .rank li { display: flex; gap: 8px; }
-    .rank b { color: #ff9f1c; min-width: 16px; }
-    footer { text-align: center; color: #7a8c9b; padding: 16px; font-size: 12px; }
+    body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; background: #f6f3ff; color: #231f3b; font-size: 16px; }
+    a { color: inherit; text-decoration: none; }
+
+    header { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 20px; padding: 12px 28px; box-shadow: 0 2px 16px rgba(124, 77, 255, 0.12); flex-wrap: wrap; }
+    .logo { font-size: 28px; font-weight: 800; letter-spacing: 2px; background: linear-gradient(90deg, #7c4dff, #b388ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    nav { display: flex; gap: 6px; }
+    nav a { padding: 8px 14px; border-radius: 20px; font-weight: 600; color: #5b4b8a; transition: all 0.25s; }
+    nav a:hover { background: #ece4ff; color: #7c4dff; }
+    .searchbox { flex: 1; display: flex; min-width: 220px; max-width: 520px; margin-left: auto; }
+    .searchbox input { flex: 1; padding: 11px 18px; border: 2px solid #e2d8ff; border-radius: 30px 0 0 30px; font-size: 15px; outline: none; background: #faf8ff; transition: border-color 0.25s; }
+    .searchbox input:focus { border-color: #7c4dff; }
+    .searchbox button { padding: 11px 22px; border: none; border-radius: 0 30px 30px 0; background: linear-gradient(90deg, #7c4dff, #9c6bff); color: #fff; font-weight: 700; cursor: pointer; transition: opacity 0.25s; }
+    .searchbox button:hover { opacity: 0.88; }
+
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 28px; display: grid; grid-template-columns: 2.4fr 1fr; gap: 28px; }
+    @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; padding: 16px; } }
+
+    h2 { margin: 0 0 16px; font-size: 22px; color: #3d2b8f; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
+    .poster { position: relative; display: block; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 4px 14px rgba(124, 77, 255, 0.15); transition: transform 0.3s ease, box-shadow 0.3s ease; animation: fadeUp 0.6s ease both; }
+    .poster:hover { transform: translateY(-8px) scale(1.03); box-shadow: 0 14px 30px rgba(124, 77, 255, 0.35); }
+    .poster img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; transition: transform 0.4s ease; }
+    .poster:hover img { transform: scale(1.08); }
+    .poster p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 28px 10px 10px; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(35, 20, 80, 0.88)); }
+
+    aside .card { background: #fff; border-radius: 18px; padding: 20px; box-shadow: 0 4px 18px rgba(124, 77, 255, 0.12); margin-bottom: 24px; animation: fadeUp 0.6s ease both; }
+    .news li { list-style: none; padding: 11px 0; border-bottom: 1px solid #f0eaff; transition: padding-left 0.25s; }
+    .news li:last-child { border-bottom: none; }
+    .news li:hover { padding-left: 8px; }
+    .news li a { font-weight: 600; line-height: 1.35; display: block; }
+    .news li:hover a { color: #7c4dff; }
+    .news small { color: #9a8fbf; }
+    ul { margin: 0; padding: 0; }
+    .rank li { list-style: none; display: flex; align-items: center; gap: 12px; padding: 8px 0; transition: transform 0.25s; }
+    .rank li:hover { transform: translateX(6px); }
+    .rank b { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #ece4ff; color: #7c4dff; font-size: 13px; flex-shrink: 0; }
+    .rank li:nth-child(-n+3) b { background: linear-gradient(135deg, #7c4dff, #b388ff); color: #fff; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    footer { text-align: center; color: #9a8fbf; padding: 24px; font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="top">
-    <h1>AWN</h1>
-    <form onsubmit="window.open('https://www.google.com/search?q=' + encodeURIComponent(this.q.value + ' anime')); return false;">
+  <header>
+    <div class="logo">AWN</div>
+    <nav>
+      <a href="#">News</a>
+      <a href="#">Trending</a>
+      <a href="#">Seasonal</a>
+      <a href="#">Manga</a>
+      <a href="#">Mail</a>
+    </nav>
+    <form class="searchbox" onsubmit="window.open('https://www.google.com/search?q=' + encodeURIComponent(this.q.value + ' anime')); return false;">
       <input name="q" type="text" placeholder="Search anime...">
       <button type="submit">Search</button>
     </form>
-  </div>
+  </header>
 
-  <div class="tabs">
-    <a href="#">News</a>
-    <a href="#">Trending</a>
-    <a href="#">Seasonal</a>
-    <a href="#">Manga</a>
-    <a href="#">Games</a>
-    <a href="#">Music</a>
-    <a href="#">Mail</a>
-  </div>
-
-  <div class="page">
-    <div class="box">
-      <h2>Top Headlines</h2>
-      <ul id="news"><li>Loading news...</li></ul>
-    </div>
-
-    <div class="box">
+  <div class="wrap">
+    <main>
       <h2>Trending Anime</h2>
-      <div class="posters" id="trending">Loading...</div>
-    </div>
+      <div class="grid" id="trending">Loading...</div>
+    </main>
 
-    <div class="box">
-      <h2>Popular Right Now</h2>
-      <ul class="rank" id="rank"><li>Loading...</li></ul>
-    </div>
+    <aside>
+      <div class="card">
+        <h2>Top Headlines</h2>
+        <ul class="news" id="news"><li>Loading news...</li></ul>
+      </div>
+      <div class="card">
+        <h2>Popular Right Now</h2>
+        <ul class="rank" id="rank"><li>Loading...</li></ul>
+      </div>
+    </aside>
   </div>
 
   <footer>AWN - Anime World News</footer>
@@ -86,7 +99,7 @@
       .then(function (data) {
         var ul = document.getElementById('news');
         ul.innerHTML = '';
-        data.items.slice(0, 15).forEach(function (n) {
+        data.items.slice(0, 12).forEach(function (n) {
           ul.innerHTML += '<li><a href="' + n.link + '" target="_blank">' + esc(n.title) + '</a><small>' + esc(n.pubDate.slice(0, 10)) + '</small></li>';
         });
       })
@@ -110,7 +123,7 @@
         rank.innerHTML = '';
         list.forEach(function (a, i) {
           var name = esc(a.title.english || a.title.romaji);
-          box.innerHTML += '<a class="poster" href="' + a.siteUrl + '" target="_blank"><img src="' + a.coverImage.large + '" alt=""><p>' + name + '</p></a>';
+          box.innerHTML += '<a class="poster" style="animation-delay:' + (i * 0.05) + 's" href="' + a.siteUrl + '" target="_blank"><img src="' + a.coverImage.large + '" alt=""><p>' + name + '</p></a>';
           if (i < 10) {
             rank.innerHTML += '<li><b>' + (i + 1) + '</b><a href="' + a.siteUrl + '" target="_blank">' + name + '</a></li>';
           }
