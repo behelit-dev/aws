@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWN - Anime World News</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #0f0f1a; color: #fff; }
+    header { background: #1a1a2e; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; color: #ff4d6d; }
+    nav a { color: #ccc; margin-left: 16px; text-decoration: none; }
+    .search { padding: 24px; text-align: center; }
+    .search input { width: 60%; padding: 12px; border-radius: 8px; border: none; font-size: 16px; }
+    .news { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; padding: 24px; }
+    .card { background: #1a1a2e; border-radius: 12px; padding: 16px; }
+    .card h3 { margin-top: 0; color: #ff4d6d; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AWN</h1>
+    <nav>
+      <a href="#">News</a>
+      <a href="#">Search</a>
+      <a href="#">Mail</a>
+    </nav>
+  </header>
+
+  <div class="search">
+    <input type="text" placeholder="Search anime...">
+  </div>
+
+  <section class="news">
+    <div class="card"><h3>Top Story</h3><p>Your first anime headline goes here.</p></div>
+    <div class="card"><h3>Trending</h3><p>The most talked about anime this week.</p></div>
+    <div class="card"><h3>New Releases</h3><p>What is airing this season.</p></div>
+  </section>
+</body>
+</html>
