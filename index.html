@@ -5,58 +5,120 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AWN - Anime World News</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #fff7fb; color: #2b2b3a; }
-    header { background: linear-gradient(90deg, #ff6fb5, #ffb347, #5ad1ff); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; color: #fff; letter-spacing: 2px; }
-    nav a { color: #fff; margin-left: 16px; text-decoration: none; font-weight: bold; }
-    .search { padding: 32px 24px 8px; text-align: center; }
-    .search input { width: 60%; padding: 14px; border-radius: 30px; border: 3px solid #ff6fb5; font-size: 16px; outline: none; }
-    h2 { padding: 0 24px; color: #ff4d9a; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; padding: 24px; }
-    .poster { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 14px rgba(255, 111, 181, 0.25); text-decoration: none; color: inherit; }
-    .poster img { width: 100%; height: 230px; object-fit: cover; display: block; }
-    .poster p { margin: 0; padding: 10px; font-size: 14px; font-weight: bold; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #eaf6ff; color: #1b2a38; font-size: 14px; }
+    a { color: #0a6ebd; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .top { background: #1ea7ff; color: #fff; padding: 8px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .top h1 { margin: 0; font-size: 26px; letter-spacing: 2px; }
+    .top form { flex: 1; display: flex; min-width: 200px; }
+    .top input { flex: 1; padding: 8px 12px; border: none; border-radius: 4px 0 0 4px; font-size: 14px; }
+    .top button { padding: 8px 16px; border: none; background: #ff9f1c; color: #fff; font-weight: bold; border-radius: 0 4px 4px 0; cursor: pointer; }
+    .tabs { background: #0f86d6; padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; }
+    .tabs a { color: #fff; padding: 8px 12px; font-weight: bold; white-space: nowrap; }
+    .tabs a:hover { background: #0a6ebd; text-decoration: none; }
+    .page { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 12px; padding: 12px; max-width: 1200px; margin: 0 auto; }
+    @media (max-width: 800px) { .page { grid-template-columns: 1fr; } }
+    .box { background: #fff; border: 1px solid #bfe3ff; border-radius: 4px; }
+    .box h2 { margin: 0; padding: 6px 10px; font-size: 14px; background: #d6eeff; color: #0a6ebd; border-bottom: 2px solid #1ea7ff; }
+    .box ul { list-style: none; margin: 0; padding: 4px 10px; }
+    .box li { padding: 5px 0; border-bottom: 1px dotted #cfe6f7; }
+    .box li:last-child { border-bottom: none; }
+    .box li small { color: #7a8c9b; display: block; }
+    .posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; padding: 8px; }
+    .poster { display: block; color: inherit; }
+    .poster img { width: 100%; height: 150px; object-fit: cover; display: block; border-radius: 3px; }
+    .poster p { margin: 2px 0 0; font-size: 12px; font-weight: bold; line-height: 1.2; }
+    .rank li { display: flex; gap: 8px; }
+    .rank b { color: #ff9f1c; min-width: 16px; }
+    footer { text-align: center; color: #7a8c9b; padding: 16px; font-size: 12px; }
   </style>
 </head>
 <body>
-  <header>
+  <div class="top">
     <h1>AWN</h1>
-    <nav>
-      <a href="#">News</a>
-      <a href="#">Search</a>
-      <a href="#">Mail</a>
-    </nav>
-  </header>
-
-  <div class="search">
-    <input type="text" placeholder="Search anime...">
+    <form onsubmit="window.open('https://www.google.com/search?q=' + encodeURIComponent(this.q.value + ' anime')); return false;">
+      <input name="q" type="text" placeholder="Search anime...">
+      <button type="submit">Search</button>
+    </form>
   </div>
 
-  <h2>Trending Anime</h2>
-  <section class="grid" id="trending">Loading...</section>
+  <div class="tabs">
+    <a href="#">News</a>
+    <a href="#">Trending</a>
+    <a href="#">Seasonal</a>
+    <a href="#">Manga</a>
+    <a href="#">Games</a>
+    <a href="#">Music</a>
+    <a href="#">Mail</a>
+  </div>
+
+  <div class="page">
+    <div class="box">
+      <h2>Top Headlines</h2>
+      <ul id="news"><li>Loading news...</li></ul>
+    </div>
+
+    <div class="box">
+      <h2>Trending Anime</h2>
+      <div class="posters" id="trending">Loading...</div>
+    </div>
+
+    <div class="box">
+      <h2>Popular Right Now</h2>
+      <ul class="rank" id="rank"><li>Loading...</li></ul>
+    </div>
+  </div>
+
+  <footer>AWN - Anime World News</footer>
 
   <script>
-    var query = 'query { Page(page: 1, perPage: 12) { media(type: ANIME, sort: TRENDING_DESC) { title { romaji english } coverImage { large } siteUrl } } }';
+    function esc(s) {
+      var d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
 
+    // 1. Real news from Anime News Network, through rss2json
+    var feed = 'https://www.animenewsnetwork.com/all/rss.xml?ann-edition=us';
+    fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var ul = document.getElementById('news');
+        ul.innerHTML = '';
+        data.items.slice(0, 15).forEach(function (n) {
+          ul.innerHTML += '<li><a href="' + n.link + '" target="_blank">' + esc(n.title) + '</a><small>' + esc(n.pubDate.slice(0, 10)) + '</small></li>';
+        });
+      })
+      .catch(function () {
+        document.getElementById('news').innerHTML = '<li>Could not load news right now.</li>';
+      });
+
+    // 2. Posters and rankings from AniList
+    var query = 'query { Page(page: 1, perPage: 18) { media(type: ANIME, sort: TRENDING_DESC) { title { romaji english } coverImage { large } siteUrl } } }';
     fetch('https://graphql.anilist.co', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ query: query })
     })
-      .then(function (res) { return res.json(); })
+      .then(function (r) { return r.json(); })
       .then(function (data) {
+        var list = data.data.Page.media;
         var box = document.getElementById('trending');
+        var rank = document.getElementById('rank');
         box.innerHTML = '';
-        data.data.Page.media.forEach(function (a) {
-          var name = a.title.english || a.title.romaji;
-          box.innerHTML +=
-            '<a class="poster" href="' + a.siteUrl + '" target="_blank">' +
-            '<img src="' + a.coverImage.large + '" alt="">' +
-            '<p>' + name + '</p></a>';
+        rank.innerHTML = '';
+        list.forEach(function (a, i) {
+          var name = esc(a.title.english || a.title.romaji);
+          box.innerHTML += '<a class="poster" href="' + a.siteUrl + '" target="_blank"><img src="' + a.coverImage.large + '" alt=""><p>' + name + '</p></a>';
+          if (i < 10) {
+            rank.innerHTML += '<li><b>' + (i + 1) + '</b><a href="' + a.siteUrl + '" target="_blank">' + name + '</a></li>';
+          }
         });
       })
       .catch(function () {
         document.getElementById('trending').textContent = 'Could not load anime right now.';
+        document.getElementById('rank').innerHTML = '<li>Could not load.</li>';
       });
   </script>
 </body>
