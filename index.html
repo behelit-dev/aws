@@ -36,16 +36,23 @@
   <section class="grid" id="trending">Loading...</section>
 
   <script>
-    fetch('https://api.jikan.moe/v4/top/anime?filter=airing&limit=12')
+    var query = 'query { Page(page: 1, perPage: 12) { media(type: ANIME, sort: TRENDING_DESC) { title { romaji english } coverImage { large } siteUrl } } }';
+
+    fetch('https://graphql.anilist.co', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ query: query })
+    })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         var box = document.getElementById('trending');
         box.innerHTML = '';
-        data.data.forEach(function (a) {
+        data.data.Page.media.forEach(function (a) {
+          var name = a.title.english || a.title.romaji;
           box.innerHTML +=
-            '<a class="poster" href="' + a.url + '" target="_blank">' +
-            '<img src="' + a.images.jpg.image_url + '" alt="">' +
-            '<p>' + a.title + '</p></a>';
+            '<a class="poster" href="' + a.siteUrl + '" target="_blank">' +
+            '<img src="' + a.coverImage.large + '" alt="">' +
+            '<p>' + name + '</p></a>';
         });
       })
       .catch(function () {
