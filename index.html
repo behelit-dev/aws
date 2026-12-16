@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AWN - Anime World News</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #0f0f1a; color: #fff; }
-    header { background: #1a1a2e; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; color: #ff4d6d; }
-    nav a { color: #ccc; margin-left: 16px; text-decoration: none; }
-    .search { padding: 24px; text-align: center; }
-    .search input { width: 60%; padding: 12px; border-radius: 8px; border: none; font-size: 16px; }
-    .news { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; padding: 24px; }
-    .card { background: #1a1a2e; border-radius: 12px; padding: 16px; }
-    .card h3 { margin-top: 0; color: #ff4d6d; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #fff7fb; color: #2b2b3a; }
+    header { background: linear-gradient(90deg, #ff6fb5, #ffb347, #5ad1ff); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; color: #fff; letter-spacing: 2px; }
+    nav a { color: #fff; margin-left: 16px; text-decoration: none; font-weight: bold; }
+    .search { padding: 32px 24px 8px; text-align: center; }
+    .search input { width: 60%; padding: 14px; border-radius: 30px; border: 3px solid #ff6fb5; font-size: 16px; outline: none; }
+    h2 { padding: 0 24px; color: #ff4d9a; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; padding: 24px; }
+    .poster { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 14px rgba(255, 111, 181, 0.25); text-decoration: none; color: inherit; }
+    .poster img { width: 100%; height: 230px; object-fit: cover; display: block; }
+    .poster p { margin: 0; padding: 10px; font-size: 14px; font-weight: bold; }
   </style>
 </head>
 <body>
@@ -30,10 +32,25 @@
     <input type="text" placeholder="Search anime...">
   </div>
 
-  <section class="news">
-    <div class="card"><h3>Top Story</h3><p>Your first anime headline goes here.</p></div>
-    <div class="card"><h3>Trending</h3><p>The most talked about anime this week.</p></div>
-    <div class="card"><h3>New Releases</h3><p>What is airing this season.</p></div>
-  </section>
+  <h2>Trending Anime</h2>
+  <section class="grid" id="trending">Loading...</section>
+
+  <script>
+    fetch('https://api.jikan.moe/v4/top/anime?filter=airing&limit=12')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var box = document.getElementById('trending');
+        box.innerHTML = '';
+        data.data.forEach(function (a) {
+          box.innerHTML +=
+            '<a class="poster" href="' + a.url + '" target="_blank">' +
+            '<img src="' + a.images.jpg.image_url + '" alt="">' +
+            '<p>' + a.title + '</p></a>';
+        });
+      })
+      .catch(function () {
+        document.getElementById('trending').textContent = 'Could not load anime right now.';
+      });
+  </script>
 </body>
 </html>
