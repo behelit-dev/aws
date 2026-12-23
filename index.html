@@ -10,10 +10,11 @@
     a { color: inherit; text-decoration: none; }
 
     header { position: sticky; top: 0; z-index: 10; background: rgba(24, 14, 46, 0.88); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 20px; padding: 12px 28px; border-bottom: 1px solid #2f2158; flex-wrap: wrap; }
-    .logo { font-size: 28px; font-weight: 800; letter-spacing: 2px; background: linear-gradient(90deg, #b388ff, #7c4dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    nav { display: flex; gap: 6px; }
-    nav a { padding: 8px 14px; border-radius: 20px; font-weight: 600; color: #bfaee8; transition: all 0.25s; }
+    .logo { font-size: 28px; font-weight: 800; letter-spacing: 2px; cursor: pointer; background: linear-gradient(90deg, #b388ff, #7c4dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    nav a { padding: 8px 14px; border-radius: 20px; font-weight: 600; color: #bfaee8; cursor: pointer; transition: all 0.25s; }
     nav a:hover { background: #2a1d4d; color: #fff; }
+    nav a.active { background: linear-gradient(90deg, #7c4dff, #a56bff); color: #fff; }
     .searchbox { flex: 1; display: flex; min-width: 220px; max-width: 520px; margin-left: auto; }
     .searchbox input { flex: 1; padding: 11px 18px; border: 2px solid #3a2a68; border-radius: 30px 0 0 30px; font-size: 15px; outline: none; background: #1b1233; color: #efe9ff; transition: border-color 0.25s; }
     .searchbox input::placeholder { color: #8f82b3; }
@@ -21,10 +22,14 @@
     .searchbox button { padding: 11px 22px; border: none; border-radius: 0 30px 30px 0; background: linear-gradient(90deg, #7c4dff, #a56bff); color: #fff; font-weight: 700; cursor: pointer; transition: opacity 0.25s; }
     .searchbox button:hover { opacity: 0.88; }
 
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 28px; display: grid; grid-template-columns: 2.4fr 1fr; gap: 28px; }
-    @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; padding: 16px; } }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 28px; }
+    .view { display: none; }
+    .view.show { display: block; animation: fadeUp 0.5s ease both; }
+    .home { display: grid; grid-template-columns: 2.4fr 1fr; gap: 28px; }
+    @media (max-width: 900px) { .home { grid-template-columns: 1fr; } .wrap { padding: 16px; } }
 
     h2 { margin: 0 0 16px; font-size: 22px; color: #d4c2ff; }
+    .note { color: #8f82b3; margin: -8px 0 16px; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
     .poster { position: relative; display: block; border-radius: 16px; overflow: hidden; background: #1f1536; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); transition: transform 0.3s ease, box-shadow 0.3s ease; animation: fadeUp 0.6s ease both; }
@@ -33,7 +38,7 @@
     .poster:hover img { transform: scale(1.08); }
     .poster p { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 28px 10px 10px; font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(transparent, rgba(10, 4, 24, 0.92)); }
 
-    aside .card { background: #1b1233; border: 1px solid #2f2158; border-radius: 18px; padding: 20px; margin-bottom: 24px; animation: fadeUp 0.6s ease both; }
+    .card { background: #1b1233; border: 1px solid #2f2158; border-radius: 18px; padding: 20px; margin-bottom: 24px; animation: fadeUp 0.6s ease both; }
     ul { margin: 0; padding: 0; }
     .news li { list-style: none; padding: 11px 0; border-bottom: 1px solid #2a1d4d; transition: padding-left 0.25s; }
     .news li:last-child { border-bottom: none; }
@@ -45,6 +50,7 @@
     .rank li:hover { transform: translateX(6px); }
     .rank b { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #2a1d4d; color: #c9b6ff; font-size: 13px; flex-shrink: 0; }
     .rank li:nth-child(-n+3) b { background: linear-gradient(135deg, #7c4dff, #b388ff); color: #fff; }
+    .bignews { max-width: 820px; }
 
     @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
     footer { text-align: center; color: #8f82b3; padding: 24px; font-size: 13px; }
@@ -52,13 +58,14 @@
 </head>
 <body>
   <header>
-    <div class="logo">AWN</div>
-    <nav>
-      <a href="#">News</a>
-      <a href="#">Trending</a>
-      <a href="#">Seasonal</a>
-      <a href="#">Manga</a>
-      <a href="#">Mail</a>
+    <div class="logo" onclick="show('home')">AWN</div>
+    <nav id="nav">
+      <a data-view="home" class="active">Home</a>
+      <a data-view="news">News</a>
+      <a data-view="trending">Trending</a>
+      <a data-view="seasonal">Seasonal</a>
+      <a data-view="manga">Manga</a>
+      <a data-view="mail">Mail</a>
     </nav>
     <form class="searchbox" action="search.html" method="get">
       <input name="q" type="text" placeholder="Search anime...">
@@ -67,21 +74,52 @@
   </header>
 
   <div class="wrap">
-    <main>
-      <h2>Trending Anime</h2>
-      <div class="grid" id="trending">Loading...</div>
-    </main>
 
-    <aside>
-      <div class="card">
-        <h2>Top Headlines</h2>
-        <ul class="news" id="news"><li>Loading news...</li></ul>
+    <section class="view show" id="v-home">
+      <div class="home">
+        <main>
+          <h2>Trending Anime</h2>
+          <div class="grid" id="home-trending">Loading...</div>
+        </main>
+        <aside>
+          <div class="card">
+            <h2>Top Headlines</h2>
+            <ul class="news" id="home-news"><li>Loading news...</li></ul>
+          </div>
+          <div class="card">
+            <h2>Popular Right Now</h2>
+            <ul class="rank" id="home-rank"><li>Loading...</li></ul>
+          </div>
+        </aside>
       </div>
-      <div class="card">
-        <h2>Popular Right Now</h2>
-        <ul class="rank" id="rank"><li>Loading...</li></ul>
-      </div>
-    </aside>
+    </section>
+
+    <section class="view" id="v-news">
+      <h2>Latest Anime News</h2>
+      <p class="note">Headlines from Anime News Network. Tap one to read the full story on their site.</p>
+      <div class="card bignews"><ul class="news" id="all-news"><li>Loading news...</li></ul></div>
+    </section>
+
+    <section class="view" id="v-trending">
+      <h2>Trending Anime</h2>
+      <div class="grid" id="grid-trending">Loading...</div>
+    </section>
+
+    <section class="view" id="v-seasonal">
+      <h2 id="season-title">This Season</h2>
+      <div class="grid" id="grid-seasonal">Loading...</div>
+    </section>
+
+    <section class="view" id="v-manga">
+      <h2>Trending Manga</h2>
+      <div class="grid" id="grid-manga">Loading...</div>
+    </section>
+
+    <section class="view" id="v-mail">
+      <h2>AWN Mail</h2>
+      <div class="card"><p>Mail is coming soon. Sign-ups and inboxes will live here.</p></div>
+    </section>
+
   </div>
 
   <footer>AWN - Anime World News</footer>
@@ -93,46 +131,97 @@
       return d.innerHTML;
     }
 
-    // 1. Real news from Anime News Network, through rss2json
+    // ---------- Tabs ----------
+    function show(name) {
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('show'); });
+      document.getElementById('v-' + name).classList.add('show');
+      document.querySelectorAll('#nav a').forEach(function (a) {
+        a.classList.toggle('active', a.dataset.view === name);
+      });
+      window.scrollTo(0, 0);
+    }
+    document.querySelectorAll('#nav a').forEach(function (a) {
+      a.addEventListener('click', function () { show(a.dataset.view); });
+    });
+
+    // ---------- AniList helper ----------
+    function anilist(query) {
+      return fetch('https://graphql.anilist.co', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ query: query })
+      }).then(function (r) { return r.json(); });
+    }
+
+    function posterHtml(a, i) {
+      var name = esc(a.title.english || a.title.romaji);
+      return '<a class="poster" style="animation-delay:' + (i * 0.04) + 's" href="' + a.siteUrl + '" target="_blank"><img src="' + a.coverImage.large + '" alt=""><p>' + name + '</p></a>';
+    }
+
+    function fillGrid(id, list) {
+      var box = document.getElementById(id);
+      box.innerHTML = '';
+      list.forEach(function (a, i) { box.innerHTML += posterHtml(a, i); });
+    }
+
+    function failGrid(id) {
+      document.getElementById(id).textContent = 'Could not load right now. Try again in a moment.';
+    }
+
+    var fields = 'title { romaji english } coverImage { large } siteUrl';
+
+    // ---------- Trending anime (home + trending tab + ranking) ----------
+    anilist('query { Page(page: 1, perPage: 24) { media(type: ANIME, sort: TRENDING_DESC) { ' + fields + ' } } }')
+      .then(function (data) {
+        var list = data.data.Page.media;
+        fillGrid('home-trending', list.slice(0, 18));
+        fillGrid('grid-trending', list);
+        var rank = document.getElementById('home-rank');
+        rank.innerHTML = '';
+        list.slice(0, 10).forEach(function (a, i) {
+          var name = esc(a.title.english || a.title.romaji);
+          rank.innerHTML += '<li><b>' + (i + 1) + '</b><a href="' + a.siteUrl + '" target="_blank">' + name + '</a></li>';
+        });
+      })
+      .catch(function () {
+        failGrid('home-trending');
+        failGrid('grid-trending');
+        document.getElementById('home-rank').innerHTML = '<li>Could not load.</li>';
+      });
+
+    // ---------- Seasonal anime ----------
+    var now = new Date();
+    var month = now.getMonth();
+    var season = month < 3 ? 'WINTER' : month < 6 ? 'SPRING' : month < 9 ? 'SUMMER' : 'FALL';
+    var year = now.getFullYear();
+    document.getElementById('season-title').textContent = season.charAt(0) + season.slice(1).toLowerCase() + ' ' + year + ' Anime';
+    anilist('query { Page(page: 1, perPage: 24) { media(type: ANIME, season: ' + season + ', seasonYear: ' + year + ', sort: POPULARITY_DESC) { ' + fields + ' } } }')
+      .then(function (data) { fillGrid('grid-seasonal', data.data.Page.media); })
+      .catch(function () { failGrid('grid-seasonal'); });
+
+    // ---------- Trending manga ----------
+    anilist('query { Page(page: 1, perPage: 24) { media(type: MANGA, sort: TRENDING_DESC) { ' + fields + ' } } }')
+      .then(function (data) { fillGrid('grid-manga', data.data.Page.media); })
+      .catch(function () { failGrid('grid-manga'); });
+
+    // ---------- News from Anime News Network ----------
     var feed = 'https://www.animenewsnetwork.com/all/rss.xml?ann-edition=us';
     fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed))
       .then(function (r) { return r.json(); })
       .then(function (data) {
-        var ul = document.getElementById('news');
-        ul.innerHTML = '';
-        data.items.slice(0, 12).forEach(function (n) {
-          ul.innerHTML += '<li><a href="' + n.link + '" target="_blank">' + esc(n.title) + '</a><small>' + esc(n.pubDate.slice(0, 10)) + '</small></li>';
-        });
+        function row(n) {
+          return '<li><a href="' + n.link + '" target="_blank">' + esc(n.title) + '</a><small>' + esc(n.pubDate.slice(0, 10)) + '</small></li>';
+        }
+        var home = document.getElementById('home-news');
+        var all = document.getElementById('all-news');
+        home.innerHTML = '';
+        all.innerHTML = '';
+        data.items.slice(0, 12).forEach(function (n) { home.innerHTML += row(n); });
+        data.items.forEach(function (n) { all.innerHTML += row(n); });
       })
       .catch(function () {
-        document.getElementById('news').innerHTML = '<li>Could not load news right now.</li>';
-      });
-
-    // 2. Posters and rankings from AniList
-    var query = 'query { Page(page: 1, perPage: 18) { media(type: ANIME, sort: TRENDING_DESC) { title { romaji english } coverImage { large } siteUrl } } }';
-    fetch('https://graphql.anilist.co', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ query: query })
-    })
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        var list = data.data.Page.media;
-        var box = document.getElementById('trending');
-        var rank = document.getElementById('rank');
-        box.innerHTML = '';
-        rank.innerHTML = '';
-        list.forEach(function (a, i) {
-          var name = esc(a.title.english || a.title.romaji);
-          box.innerHTML += '<a class="poster" style="animation-delay:' + (i * 0.05) + 's" href="' + a.siteUrl + '" target="_blank"><img src="' + a.coverImage.large + '" alt=""><p>' + name + '</p></a>';
-          if (i < 10) {
-            rank.innerHTML += '<li><b>' + (i + 1) + '</b><a href="' + a.siteUrl + '" target="_blank">' + name + '</a></li>';
-          }
-        });
-      })
-      .catch(function () {
-        document.getElementById('trending').textContent = 'Could not load anime right now.';
-        document.getElementById('rank').innerHTML = '<li>Could not load.</li>';
+        document.getElementById('home-news').innerHTML = '<li>Could not load news right now.</li>';
+        document.getElementById('all-news').innerHTML = '<li>Could not load news right now.</li>';
       });
   </script>
 </body>
