@@ -81,6 +81,44 @@
     @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
     footer { text-align: center; color: #8f82b3; padding: 24px; font-size: 13px; }
   </style>
+  <style>
+    #profile-corner { display: flex; align-items: center; }
+    .pc-btn { display: flex; align-items: center; gap: 8px; background: #241a40; border: 1px solid #3a2a68; border-radius: 30px; padding: 4px 14px 4px 4px; color: #efe9ff; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.25s; }
+    .pc-btn:hover { background: #2f2158; }
+    .pc-btn span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .av { border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0; }
+    .av-letter { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #7c4dff, #b388ff); color: #fff; font-weight: 800; }
+    .btn.small { padding: 8px 16px; font-size: 14px; }
+    .poster { cursor: pointer; }
+    #modal { position: fixed; inset: 0; z-index: 100; background: rgba(8, 3, 20, 0.78); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 30px 14px; }
+    #modal.open { display: flex; }
+    .modal-card { position: relative; width: 100%; max-width: 720px; background: #1b1233; border: 1px solid #3a2a68; border-radius: 20px; padding: 26px; animation: fadeUp 0.35s ease both; }
+    .modal-x { position: absolute; top: 10px; right: 16px; background: none; border: none; color: #bfaee8; font-size: 30px; line-height: 1; cursor: pointer; }
+    .modal-card h2 { margin: 0 30px 14px 0; }
+    .modal-card input[type=text], .modal-card textarea, .modal-card select { width: 100%; padding: 11px 14px; margin-bottom: 12px; border: 2px solid #3a2a68; border-radius: 12px; background: #120a24; color: #efe9ff; font-size: 15px; font-family: inherit; outline: none; }
+    .modal-card input:focus, .modal-card textarea:focus, .modal-card select:focus { border-color: #9d6bff; }
+    .modal-card textarea { min-height: 90px; resize: vertical; }
+    .lbl { display: block; margin: 8px 0 6px; color: #bfaee8; font-size: 14px; font-weight: 600; }
+    .static { padding: 11px 14px; margin-bottom: 12px; border-radius: 12px; background: #241a40; color: #d4c2ff; }
+    .hint { color: #8f82b3; font-size: 13px; margin: 6px 0; }
+    .prof-top { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; }
+    .detail { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
+    .d-cover { width: 170px; border-radius: 14px; object-fit: cover; align-self: flex-start; }
+    .d-info { flex: 1; min-width: 220px; }
+    .d-meta { color: #a79bc7; margin-bottom: 10px; font-size: 14px; }
+    .d-genres span { display: inline-block; padding: 3px 10px; margin: 0 6px 6px 0; border-radius: 14px; background: #2a1d4d; color: #c9b6ff; font-size: 12px; }
+    .d-desc { color: #d8ceef; line-height: 1.55; font-size: 14px; }
+    .rv-head { margin: 20px 0 12px; color: #d4c2ff; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+    .rv-head span { color: #b388ff; font-size: 14px; }
+    .rv-form { background: #241a40; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    .rv-form select { width: 130px; }
+    .rv-item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #2a1d4d; }
+    .rv-main { flex: 1; min-width: 0; }
+    .rv-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .rv-score { background: linear-gradient(90deg, #7c4dff, #a56bff); color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+    .rv-top small { color: #8f82b3; }
+    .rv-body { margin-top: 6px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: #e4dcf7; }
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -98,6 +136,7 @@
       <input name="q" type="text" placeholder="Search anime...">
       <button type="submit">Search</button>
     </form>
+    <div id="profile-corner"></div>
   </header>
 
   <div class="wrap">
@@ -151,11 +190,16 @@
 
   <footer>AWN - Anime World News</footer>
 
+  <div id="modal">
+    <div class="modal-card">
+      <button class="modal-x" id="modal-x">&times;</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
   <script>
     function esc(s) {
-      var d = document.createElement('div');
-      d.textContent = s;
-      return d.innerHTML;
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     // ---------- Tabs ----------
@@ -182,7 +226,8 @@
 
     function posterHtml(a, i) {
       var name = esc(a.title.english || a.title.romaji);
-      return '<a class="poster" style="animation-delay:' + (i * 0.04) + 's" href="' + a.siteUrl + '" target="_blank"><img src="' + a.coverImage.large + '" alt=""><p>' + name + '</p></a>';
+      mediaById[mkey(a)] = a;
+      return '<a class="poster" data-id="' + mkey(a) + '" style="animation-delay:' + (i * 0.04) + 's" href="' + a.siteUrl + '" target="_blank"><img src="' + a.coverImage.large + '" alt=""><p>' + name + '</p></a>';
     }
 
     function fillGrid(id, list) {
@@ -195,7 +240,7 @@
       document.getElementById(id).textContent = 'Could not load right now. Try again in a moment.';
     }
 
-    var fields = 'title { romaji english } coverImage { large } siteUrl';
+    var fields = 'id type title { romaji english } coverImage { large } siteUrl description(asHtml: false) genres format episodes chapters seasonYear';
 
     // ---------- Trending anime (home + trending tab + ranking) ----------
     anilist('query { Page(page: 1, perPage: 24) { media(type: ANIME, sort: TRENDING_DESC) { ' + fields + ' } } }')
@@ -440,6 +485,231 @@
           });
         });
       };
+    }
+
+    // ======================= PROFILE + REVIEWS =======================
+    var myProfile = null;
+    var mediaById = {};
+
+    // Anime and manga can share an AniList id, so manga uses the negative id
+    function mkey(a) { return a.type === 'MANGA' ? -a.id : a.id; }
+
+    function avatarHtml(p, size) {
+      var label = ((p && (p.display_name || p.handle)) || '?').charAt(0).toUpperCase();
+      var st = 'width:' + size + 'px;height:' + size + 'px;';
+      if (p && p.avatar_url) {
+        return '<img class="av" style="' + st + '" src="' + esc(p.avatar_url) + '" alt="">';
+      }
+      return '<span class="av av-letter" style="' + st + 'font-size:' + Math.round(size * 0.45) + 'px">' + esc(label) + '</span>';
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modal').classList.remove('open'); }
+    document.getElementById('modal-x').onclick = closeModal;
+    document.getElementById('modal').addEventListener('click', function (e) { if (e.target.id === 'modal') { closeModal(); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); } });
+
+    function note(id, text, ok) {
+      var el = document.getElementById(id);
+      if (el) { el.className = ok ? 'msg-ok' : 'msg-err'; el.textContent = text; }
+    }
+
+    function goMail() {
+      closeModal();
+      show('mail');
+      if (!mailStarted) { mailStarted = true; startMail(); }
+    }
+
+    // ----- Top right corner -----
+    function renderCorner() {
+      var c = document.getElementById('profile-corner');
+      if (!myProfile) {
+        c.innerHTML = '<button class="btn small" id="pc-login">Sign in</button>';
+        document.getElementById('pc-login').onclick = goMail;
+        return;
+      }
+      c.innerHTML = '<button class="pc-btn" id="pc-open">' + avatarHtml(myProfile, 34) + '<span>' + esc(myProfile.display_name || myProfile.handle) + '</span></button>';
+      document.getElementById('pc-open').onclick = openProfile;
+    }
+
+    function loadMyProfile() {
+      return sb.auth.getSession().then(function (res) {
+        var s = res.data.session;
+        if (!s) { myProfile = null; renderCorner(); return; }
+        return sb.from('profiles').select('id, handle, display_name, bio, avatar_url').eq('id', s.user.id).maybeSingle().then(function (r) {
+          myProfile = r.data || null;
+          renderCorner();
+        });
+      });
+    }
+    sb.auth.onAuthStateChange(function () { setTimeout(loadMyProfile, 0); });
+    loadMyProfile();
+
+    // After mail finishes signing someone in or up, refresh the corner
+    var _showMailApp = showMailApp;
+    showMailApp = function () { _showMailApp(); loadMyProfile(); };
+
+    // ----- Edit profile -----
+    function openProfile() {
+      var p = myProfile;
+      openModal(
+        '<h2>Your profile</h2>' +
+        '<div class="prof-top"><div id="pf-av">' + avatarHtml(p, 84) + '</div>' +
+        '<div><label class="btn ghost small" for="pf-file">Change picture</label>' +
+        '<input type="file" id="pf-file" accept="image/png,image/jpeg,image/webp" hidden>' +
+        '<p class="hint">PNG, JPG or WebP, up to 2 MB</p></div></div>' +
+        '<label class="lbl">AWN address</label><div class="static">' + esc(p.handle) + '@awn</div>' +
+        '<label class="lbl">Display name</label>' +
+        '<input type="text" id="pf-name" maxlength="30" placeholder="' + esc(p.handle) + '" value="' + esc(p.display_name || '') + '">' +
+        '<label class="lbl">Bio</label>' +
+        '<textarea id="pf-bio" maxlength="200" placeholder="Favorite anime, what you like...">' + esc(p.bio || '') + '</textarea>' +
+        '<div id="pf-note"></div>' +
+        '<button class="btn" id="pf-save">Save</button> <button class="btn ghost" id="pf-out">Sign out</button>'
+      );
+
+      document.getElementById('pf-file').onchange = function () {
+        var f = this.files[0];
+        if (!f) { return; }
+        var okTypes = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+        if (!okTypes[f.type]) { note('pf-note', 'Use a PNG, JPG or WebP picture.', false); return; }
+        if (f.size > 2 * 1024 * 1024) { note('pf-note', 'Picture must be under 2 MB.', false); return; }
+        var path = p.id + '/avatar-' + Date.now() + '.' + okTypes[f.type];
+        note('pf-note', 'Uploading...', true);
+        sb.storage.from('avatars').upload(path, f, { contentType: f.type }).then(function (r) {
+          if (r.error) { note('pf-note', r.error.message, false); return; }
+          var url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+          sb.from('profiles').update({ avatar_url: url }).eq('id', p.id).then(function (r2) {
+            if (r2.error) { note('pf-note', r2.error.message, false); return; }
+            myProfile.avatar_url = url;
+            document.getElementById('pf-av').innerHTML = avatarHtml(myProfile, 84);
+            renderCorner();
+            note('pf-note', 'Picture updated.', true);
+          });
+        });
+      };
+
+      document.getElementById('pf-save').onclick = function () {
+        var name = document.getElementById('pf-name').value.trim();
+        var bio = document.getElementById('pf-bio').value.trim();
+        sb.from('profiles').update({ display_name: name || null, bio: bio || null }).eq('id', p.id).then(function (r) {
+          if (r.error) { note('pf-note', r.error.message, false); return; }
+          myProfile.display_name = name || null;
+          myProfile.bio = bio || null;
+          renderCorner();
+          note('pf-note', 'Saved.', true);
+        });
+      };
+
+      document.getElementById('pf-out').onclick = function () {
+        closeModal();
+        sb.auth.signOut().then(function () {
+          if (mailStarted) { me = null; showAuth('login'); }
+        });
+      };
+    }
+
+    // ----- Anime / manga detail with reviews -----
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('.poster[data-id]') : null;
+      if (el) { e.preventDefault(); openDetail(Number(el.getAttribute('data-id'))); }
+    });
+
+    function openDetail(key) {
+      var a = mediaById[key];
+      if (!a) { return; }
+      var name = esc(a.title.english || a.title.romaji);
+      var desc = (a.description || 'No description yet.').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '');
+      var meta = [];
+      if (a.format) { meta.push(a.format.replace(/_/g, ' ')); }
+      if (a.episodes) { meta.push(a.episodes + ' episodes'); }
+      if (a.chapters) { meta.push(a.chapters + ' chapters'); }
+      if (a.seasonYear) { meta.push(a.seasonYear); }
+      openModal(
+        '<div class="detail"><img class="d-cover" src="' + esc(a.coverImage.large) + '" alt="">' +
+        '<div class="d-info"><h2>' + name + '</h2>' +
+        '<div class="d-meta">' + esc(meta.join(' - ')) + '</div>' +
+        '<div class="d-genres">' + (a.genres || []).slice(0, 5).map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</div>' +
+        '<p class="d-desc">' + esc(desc.slice(0, 420)) + (desc.length > 420 ? '...' : '') + '</p>' +
+        '<a class="btn ghost small" href="' + esc(a.siteUrl) + '" target="_blank" rel="noopener">View on AniList</a></div></div>' +
+        '<h3 class="rv-head">AWN Reviews <span id="rv-avg"></span></h3>' +
+        '<div id="rv-form"></div><div id="rv-list">Loading reviews...</div>'
+      );
+      loadReviews(a);
+    }
+
+    function loadReviews(a) {
+      sb.from('reviews').select('id, user_id, rating, body, created_at').eq('media_id', mkey(a)).order('created_at', { ascending: false }).limit(100).then(function (r) {
+        var list = document.getElementById('rv-list');
+        if (!list) { return; }
+        if (r.error) { list.textContent = 'Could not load reviews: ' + r.error.message; return; }
+        var rows = r.data;
+        if (rows.length) {
+          var sum = rows.reduce(function (s, x) { return s + x.rating; }, 0);
+          document.getElementById('rv-avg').textContent = (sum / rows.length).toFixed(1) + ' / 10 (' + rows.length + ')';
+        }
+        var ids = rows.map(function (x) { return x.user_id; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+        var pq = ids.length ? sb.from('profiles').select('id, handle, display_name, avatar_url').in('id', ids) : Promise.resolve({ data: [] });
+        pq.then(function (pr) {
+          var pm = {};
+          (pr.data || []).forEach(function (p) { pm[p.id] = p; });
+          list.innerHTML = rows.length ? '' : '<p class="hint">No reviews yet. Be the first!</p>';
+          rows.forEach(function (x) {
+            var p = pm[x.user_id] || { handle: 'unknown' };
+            var item = document.createElement('div');
+            item.className = 'rv-item';
+            item.innerHTML = avatarHtml(p, 38) +
+              '<div class="rv-main"><div class="rv-top"><b>' + esc(p.display_name || p.handle) + '</b>' +
+              '<span class="rv-score">' + x.rating + ' / 10</span>' +
+              '<small>' + esc(new Date(x.created_at).toLocaleDateString()) + '</small></div>' +
+              (x.body ? '<div class="rv-body">' + esc(x.body) + '</div>' : '') + '</div>';
+            list.appendChild(item);
+          });
+          renderReviewForm(a, rows);
+        });
+      });
+    }
+
+    function renderReviewForm(a, rows) {
+      var box = document.getElementById('rv-form');
+      if (!box) { return; }
+      if (!myProfile) {
+        box.innerHTML = '<p class="hint">Sign in to rate and review.</p><button class="btn small" id="rv-signin">Sign in</button>';
+        document.getElementById('rv-signin').onclick = goMail;
+        return;
+      }
+      var mine = rows.filter(function (x) { return x.user_id === myProfile.id; })[0];
+      var opts = '';
+      for (var i = 10; i >= 1; i--) {
+        var picked = mine ? mine.rating === i : i === 8;
+        opts += '<option value="' + i + '"' + (picked ? ' selected' : '') + '>' + i + ' / 10</option>';
+      }
+      box.innerHTML =
+        '<div class="rv-form"><select id="rv-rating">' + opts + '</select>' +
+        '<textarea id="rv-text" maxlength="2000" placeholder="Write a short review (optional)">' + esc(mine ? mine.body : '') + '</textarea>' +
+        '<div id="rv-note"></div>' +
+        '<button class="btn small" id="rv-save">' + (mine ? 'Update review' : 'Post review') + '</button>' +
+        (mine ? ' <button class="btn ghost small" id="rv-del">Delete</button>' : '') + '</div>';
+
+      document.getElementById('rv-save').onclick = function () {
+        sb.from('reviews').upsert({
+          user_id: myProfile.id,
+          media_id: mkey(a),
+          media_title: a.title.english || a.title.romaji,
+          rating: Number(document.getElementById('rv-rating').value),
+          body: document.getElementById('rv-text').value.trim()
+        }, { onConflict: 'user_id,media_id' }).then(function (r) {
+          if (r.error) { note('rv-note', r.error.message, false); return; }
+          openDetail(mkey(a));
+        });
+      };
+      if (mine) {
+        document.getElementById('rv-del').onclick = function () {
+          sb.from('reviews').delete().eq('id', mine.id).then(function () { openDetail(mkey(a)); });
+        };
+      }
     }
 
     // Load mail when the Mail tab is opened
