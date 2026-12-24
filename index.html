@@ -117,6 +117,23 @@
     .wl-box #wl-note { font-size: 13px; margin: 0; }
     .lst-tabs { flex-wrap: wrap; }
 
+    .newscard { display: flex; gap: 16px; background: #1b1233; border: 1px solid #2f2158; border-radius: 16px; padding: 14px; margin-bottom: 14px; max-width: 900px; transition: transform 0.25s, border-color 0.25s; animation: fadeUp 0.5s ease both; }
+    .newscard:hover { transform: translateY(-3px); border-color: #7c4dff; }
+    .n-img { width: 160px; height: 100px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+    .n-body { min-width: 0; flex: 1; }
+    .n-meta { color: #8f82b3; font-size: 13px; margin-bottom: 4px; }
+    .n-meta b { color: #b388ff; }
+    .newscard h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.3; color: #efe9ff; }
+    .newscard p { margin: 0 0 8px; color: #c9bfe6; font-size: 14px; line-height: 1.5; }
+    .n-tags span { display: inline-block; padding: 2px 10px; margin: 0 6px 4px 0; border-radius: 12px; background: #2a1d4d; color: #c9b6ff; font-size: 12px; }
+    @media (max-width: 600px) { .newscard { flex-direction: column; } .n-img { width: 100%; height: 160px; } }
+    .sch-row { display: flex; align-items: center; gap: 14px; padding: 10px 12px; margin-bottom: 8px; max-width: 900px; background: #1b1233; border: 1px solid #2f2158; border-radius: 14px; cursor: pointer; transition: transform 0.2s, border-color 0.2s; }
+    .sch-row:hover { transform: translateX(4px); border-color: #7c4dff; }
+    .sch-row.done { opacity: 0.55; }
+    .sch-time { min-width: 72px; font-weight: 700; color: #b388ff; }
+    .sch-img { width: 42px; height: 60px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+    .sch-row small { display: block; color: #8f82b3; margin-top: 2px; }
+
     @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
     footer { text-align: center; color: #8f82b3; padding: 24px; font-size: 13px; }
   </style>
@@ -132,6 +149,7 @@
       <a data-view="news">News</a>
       <a data-view="trending">Trending</a>
       <a data-view="seasonal">Seasonal</a>
+      <a data-view="schedule">Schedule</a>
       <a data-view="manga">Manga</a>
       <a data-view="lists">My List</a>
       <a data-view="mail">Mail</a>
@@ -140,6 +158,7 @@
       <input name="q" type="text" placeholder="Search anime...">
       <button type="submit">Search</button>
     </form>
+    <button class="btn small" id="random-btn" type="button">Random</button>
     <div id="profile-corner"></div>
   </header>
 
@@ -159,12 +178,16 @@
 
     <section class="view" id="v-news">
       <h2>Latest Anime News</h2>
-      <p class="note">Headlines from Anime News Network. Tap one to read the full story on their site.</p>
-      <div class="card bignews"><ul class="news" id="all-news"><li>Loading news...</li></ul></div>
+      <p class="note">Latest stories from several anime news sites, with summaries. Tap a story to read it at the source.</p>
+      <div class="searchbox" style="max-width:420px;margin:0 0 14px"><input id="news-q" type="text" style="border-radius:30px" placeholder="Filter stories..."></div>
+      <div id="news-chips" class="mailtabs lst-tabs"></div>
+      <ul id="all-news" hidden></ul>
+      <div id="news-feed">Loading news...</div>
     </section>
 
     <section class="view" id="v-trending"><h2>Trending Anime</h2><div class="grid" id="grid-trending">Loading...</div></section>
     <section class="view" id="v-seasonal"><h2 id="season-title">This Season</h2><div class="grid" id="grid-seasonal">Loading...</div></section>
+    <section class="view" id="v-schedule"><h2>Airing Schedule</h2><p class="note">Episodes airing this week, shown in your local time. Tap one for details.</p><div id="sch-days" class="mailtabs lst-tabs"></div><div id="sch-list">Loading...</div></section>
     <section class="view" id="v-manga"><h2>Trending Manga</h2><div class="grid" id="grid-manga">Loading...</div></section>
     <section class="view" id="v-lists"><h2>My Lists</h2><div id="lists-app"><div class="card"><p>Loading...</p></div></div></section>
     <section class="view" id="v-mail"><h2>AWN Mail</h2><div id="mail-app"><div class="card"><p>Loading mail...</p></div></div></section>
@@ -290,6 +313,165 @@
         document.getElementById('home-news').innerHTML = '<li>Could not load news right now.</li>';
         document.getElementById('all-news').innerHTML = '<li>Could not load news right now.</li>';
       });
+
+    // ---------- Airing schedule ----------
+    var schedDays = [];
+    var schedCache = {};
+    var schedSel = 0;
+    var schedFields = 'id type title { romaji english } coverImage { large } siteUrl description(asHtml: false) genres format episodes seasonYear isAdult';
+
+    function schedInit() {
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(today.getTime());
+        d.setDate(today.getDate() + i);
+        var e = new Date(d.getTime());
+        e.setDate(d.getDate() + 1);
+        schedDays.push({
+          label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : names[d.getDay()] + ' ' + d.getDate(),
+          start: Math.floor(d.getTime() / 1000),
+          end: Math.floor(e.getTime() / 1000)
+        });
+      }
+      var bar = document.getElementById('sch-days');
+      bar.innerHTML = '';
+      schedDays.forEach(function (day, i) {
+        var b = document.createElement('button');
+        b.textContent = day.label;
+        b.onclick = function () { loadSched(i); };
+        bar.appendChild(b);
+      });
+      loadSched(0);
+    }
+
+    function loadSched(i) {
+      schedSel = i;
+      var list = document.getElementById('sch-list');
+      document.querySelectorAll('#sch-days button').forEach(function (b, n) { b.className = n === i ? 'on' : ''; });
+      if (schedCache[i]) { renderSched(schedCache[i]); return; }
+      list.textContent = 'Loading...';
+      var day = schedDays[i];
+      function page(p) {
+        return anilist('query ($s: Int, $e: Int) { Page(page: ' + p + ', perPage: 50) { airingSchedules(airingAt_greater: $s, airingAt_lesser: $e, sort: TIME) { airingAt episode media { ' + schedFields + ' } } } }', { s: day.start, e: day.end });
+      }
+      Promise.all([page(1), page(2)]).then(function (res) {
+        var rows = res[0].data.Page.airingSchedules.concat(res[1].data.Page.airingSchedules).filter(function (x) { return !x.media.isAdult; });
+        schedCache[i] = rows;
+        if (schedSel === i) { renderSched(rows); }
+      }).catch(function (e) {
+        list.textContent = 'Could not load the schedule right now.';
+        showErr(e.message);
+      });
+    }
+
+    function renderSched(rows) {
+      var list = document.getElementById('sch-list');
+      if (!rows.length) { list.innerHTML = '<p class="hint">Nothing airing on this day.</p>'; return; }
+      var nowSec = Date.now() / 1000;
+      list.innerHTML = rows.map(function (x) {
+        var a = x.media;
+        mediaById[mkey(a)] = a;
+        var t = new Date(x.airingAt * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return '<div class="sch-row opendetail' + (x.airingAt < nowSec ? ' done' : '') + '" data-id="' + mkey(a) + '">' +
+          '<span class="sch-time">' + esc(t) + '</span>' +
+          '<img class="sch-img" src="' + esc(a.coverImage.large) + '" alt="">' +
+          '<div><b>' + esc(a.title.english || a.title.romaji) + '</b><small>Episode ' + esc(x.episode) + (a.format ? ' - ' + esc(a.format.replace(/_/g, ' ')) : '') + '</small></div></div>';
+      }).join('');
+    }
+
+    document.querySelector('#nav a[data-view="schedule"]').addEventListener('click', function () {
+      if (!schedDays.length) { schedInit(); }
+    });
+
+    // ---------- News tab: summaries from several sources ----------
+    var NEWS_SOURCES = [
+      { name: 'Anime News Network', url: 'https://www.animenewsnetwork.com/all/rss.xml?ann-edition=us' },
+      { name: 'MyAnimeList', url: 'https://myanimelist.net/rss/news.xml' },
+      { name: 'Anime Corner', url: 'https://animecorner.me/feed/' }
+    ];
+    var newsItems = [];
+    var newsFilter = 'All';
+    var newsQuery = '';
+
+    function plainText(html, max) {
+      var t = String(html || '').replace(/<[^>]*>/g, ' ');
+      var ta = document.createElement('textarea');
+      ta.innerHTML = t;
+      t = ta.value.replace(/\s+/g, ' ').trim();
+      return t.length > max ? t.slice(0, max).replace(/\s+\S*$/, '') + '...' : t;
+    }
+
+    function timeAgo(d) {
+      var s = Math.floor((Date.now() - d.getTime()) / 1000);
+      if (isNaN(s) || s < 0 || d.getTime() === 0) { return ''; }
+      if (s < 3600) { return Math.max(1, Math.floor(s / 60)) + ' min ago'; }
+      if (s < 86400) { var h = Math.floor(s / 3600); return h + (h === 1 ? ' hour ago' : ' hours ago'); }
+      var days = Math.floor(s / 86400);
+      return days + (days === 1 ? ' day ago' : ' days ago');
+    }
+
+    function loadNewsSource(src) {
+      return fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(src.url))
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          return (data.items || []).map(function (n) {
+            var d = new Date(String(n.pubDate).replace(' ', 'T') + 'Z');
+            if (isNaN(d.getTime())) { d = new Date(String(n.pubDate)); }
+            if (isNaN(d.getTime())) { d = new Date(0); }
+            var enc = n.enclosure && n.enclosure.link && /\.(jpe?g|png|webp|gif)/i.test(n.enclosure.link) ? n.enclosure.link : '';
+            return {
+              source: src.name,
+              title: n.title,
+              link: n.link,
+              date: d,
+              summary: plainText(n.description || n.content, 240),
+              thumb: n.thumbnail || enc,
+              cats: (n.categories || []).slice(0, 4)
+            };
+          });
+        })
+        .catch(function () { return []; });
+    }
+
+    function newsCard(n) {
+      return '<a class="newscard" href="' + esc(n.link) + '" target="_blank" rel="noopener">' +
+        (n.thumb ? '<img class="n-img" src="' + esc(n.thumb) + '" alt="" onerror="this.remove()">' : '') +
+        '<div class="n-body"><div class="n-meta"><b>' + esc(n.source) + '</b> - ' + esc(timeAgo(n.date)) + '</div>' +
+        '<h3>' + esc(n.title) + '</h3>' +
+        (n.summary ? '<p>' + esc(n.summary) + '</p>' : '') +
+        '<div class="n-tags">' + n.cats.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div></div></a>';
+    }
+
+    function renderNews() {
+      var chips = document.getElementById('news-chips');
+      var feedBox = document.getElementById('news-feed');
+      var names = ['All'];
+      newsItems.forEach(function (n) { if (names.indexOf(n.source) < 0) { names.push(n.source); } });
+      chips.innerHTML = names.map(function (nm) {
+        return '<button data-s="' + esc(nm) + '"' + (newsFilter === nm ? ' class="on"' : '') + '>' + esc(nm) + '</button>';
+      }).join('');
+      chips.querySelectorAll('button').forEach(function (b) {
+        b.onclick = function () { newsFilter = b.getAttribute('data-s'); renderNews(); };
+      });
+      var q = newsQuery.toLowerCase();
+      var shown = newsItems.filter(function (n) {
+        return (newsFilter === 'All' || n.source === newsFilter) && (!q || (n.title + ' ' + n.summary).toLowerCase().indexOf(q) > -1);
+      });
+      feedBox.innerHTML = shown.length ? shown.map(newsCard).join('') : '<p class="hint">No stories match.</p>';
+    }
+
+    document.getElementById('news-q').addEventListener('input', function () {
+      newsQuery = this.value.trim();
+      renderNews();
+    });
+
+    Promise.all(NEWS_SOURCES.map(loadNewsSource)).then(function (lists) {
+      newsItems = [].concat.apply([], lists).sort(function (a, b) { return b.date - a.date; });
+      if (!newsItems.length) { document.getElementById('news-feed').textContent = 'Could not load news right now.'; return; }
+      renderNews();
+    });
   </script>
 
   <!-- SCRIPT 2: sign in, mail, profile, reviews (needs Supabase) -->
@@ -425,7 +607,7 @@
 
     // ---------- anime / manga detail with reviews ----------
     document.addEventListener('click', function (e) {
-      var el = e.target.closest ? e.target.closest('.poster[data-id]') : null;
+      var el = e.target.closest ? e.target.closest('.poster[data-id], .opendetail[data-id]') : null;
       if (el) { e.preventDefault(); openDetail(Number(el.getAttribute('data-id'))); }
     });
 
@@ -524,6 +706,22 @@
         };
       }
     }
+
+    // ---------- random anime ----------
+    document.getElementById('random-btn').onclick = function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = 'Rolling...';
+      var page = 1 + Math.floor(Math.random() * 300);
+      anilist('query ($p: Int) { Page(page: $p, perPage: 1) { media(type: ANIME, sort: POPULARITY_DESC, isAdult: false) { ' + fields + ' } } }', { p: page })
+        .then(function (data) {
+          var a = data.data.Page.media[0];
+          mediaById[mkey(a)] = a;
+          openDetail(mkey(a));
+        })
+        .catch(function (e) { showErr(e.message); })
+        .then(function () { btn.disabled = false; btn.textContent = 'Random'; });
+    };
 
     // ---------- my lists ----------
     var STATUS = { WATCHING: 'Watching', COMPLETED: 'Completed', PLANNING: 'Planned', PAUSED: 'On hold', DROPPED: 'Dropped' };
