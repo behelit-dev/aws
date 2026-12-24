@@ -112,6 +112,11 @@
     .rv-top small { color: #8f82b3; }
     .rv-body { margin-top: 6px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: #e4dcf7; }
 
+    .wl-box { background: #241a40; border-radius: 14px; padding: 12px 14px; margin: 12px 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .wl-box select { width: auto; margin: 0; }
+    .wl-box #wl-note { font-size: 13px; margin: 0; }
+    .lst-tabs { flex-wrap: wrap; }
+
     @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
     footer { text-align: center; color: #8f82b3; padding: 24px; font-size: 13px; }
   </style>
@@ -128,6 +133,7 @@
       <a data-view="trending">Trending</a>
       <a data-view="seasonal">Seasonal</a>
       <a data-view="manga">Manga</a>
+      <a data-view="lists">My List</a>
       <a data-view="mail">Mail</a>
     </nav>
     <form class="searchbox" action="search.html" method="get">
@@ -160,6 +166,7 @@
     <section class="view" id="v-trending"><h2>Trending Anime</h2><div class="grid" id="grid-trending">Loading...</div></section>
     <section class="view" id="v-seasonal"><h2 id="season-title">This Season</h2><div class="grid" id="grid-seasonal">Loading...</div></section>
     <section class="view" id="v-manga"><h2>Trending Manga</h2><div class="grid" id="grid-manga">Loading...</div></section>
+    <section class="view" id="v-lists"><h2>My Lists</h2><div id="lists-app"><div class="card"><p>Loading...</p></div></div></section>
     <section class="view" id="v-mail"><h2>AWN Mail</h2><div id="mail-app"><div class="card"><p>Loading mail...</p></div></div></section>
   </div>
 
@@ -199,11 +206,11 @@
     });
 
     // ---------- AniList ----------
-    function anilist(query) {
+    function anilist(query, vars) {
       return fetch('https://graphql.anilist.co', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ query: query })
+        body: JSON.stringify({ query: query, variables: vars || {} })
       }).then(function (r) { return r.json(); }).then(function (j) {
         if (j.errors) { throw new Error('AniList: ' + j.errors[0].message); }
         return j;
@@ -438,10 +445,12 @@
         '<div class="d-genres">' + (a.genres || []).slice(0, 5).map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</div>' +
         '<p class="d-desc">' + esc(desc.slice(0, 420)) + (desc.length > 420 ? '...' : '') + '</p>' +
         '<a class="btn ghost small" href="' + esc(a.siteUrl) + '" target="_blank" rel="noopener">View on AniList</a></div></div>' +
+        '<div id="wl-box"></div>' +
         '<h3 class="rv-head">AWN Reviews <span id="rv-avg"></span></h3>' +
         '<div id="rv-form"></div><div id="rv-list">Loading reviews...</div>'
       );
       loadReviews(a);
+      renderWatchBox(a);
     }
 
     function loadReviews(a) {
@@ -514,6 +523,123 @@
           sb.from('reviews').delete().eq('id', mine.id).then(function () { openDetail(mkey(a)); });
         };
       }
+    }
+
+    // ---------- my lists ----------
+    var STATUS = { WATCHING: 'Watching', COMPLETED: 'Completed', PLANNING: 'Planned', PAUSED: 'On hold', DROPPED: 'Dropped' };
+    var listSource = 'awn';
+    var listFilter = 'ALL';
+    var aniUser = '';
+    try { aniUser = localStorage.getItem('awn_anilist_user') || ''; } catch (e) {}
+    var listFields = 'id type title { romaji english } coverImage { large } siteUrl genres format episodes seasonYear';
+
+    document.querySelector('#nav a[data-view="lists"]').addEventListener('click', loadLists);
+
+    // "My list" box inside the anime detail window
+    function renderWatchBox(a) {
+      var box = document.getElementById('wl-box');
+      if (!box) { return; }
+      if (!myProfile) { box.innerHTML = '<p class="hint">Sign in to add this to your list.</p>'; return; }
+      sb.from('watchlist').select('status').eq('user_id', myProfile.id).eq('media_id', mkey(a)).maybeSingle().then(function (r) {
+        var cur = r.data ? r.data.status : '';
+        var opts = '<option value="">Not on my list</option>' + Object.keys(STATUS).map(function (k) {
+          return '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + STATUS[k] + '</option>';
+        }).join('');
+        box.innerHTML = '<div class="wl-box"><b>My list:</b><select id="wl-status">' + opts + '</select><span id="wl-note"></span></div>';
+        document.getElementById('wl-status').onchange = function () {
+          var v = this.value;
+          var op = v
+            ? sb.from('watchlist').upsert({ user_id: myProfile.id, media_id: mkey(a), media_title: a.title.english || a.title.romaji, cover_url: a.coverImage.large, site_url: a.siteUrl, status: v, updated_at: new Date().toISOString() }, { onConflict: 'user_id,media_id' })
+            : sb.from('watchlist').delete().eq('user_id', myProfile.id).eq('media_id', mkey(a));
+          op.then(function (r2) { say('wl-note', r2.error ? r2.error.message : 'Saved', !r2.error); });
+        };
+      });
+    }
+
+    // The My List tab: pick which list to look at
+    function loadLists() {
+      var box = document.getElementById('lists-app');
+      box.innerHTML =
+        '<div class="mailtabs"><button id="ls-awn">AWN Watchlist</button><button id="ls-ani">AniList</button></div>' +
+        '<div id="ls-body"></div>';
+      document.getElementById('ls-awn').onclick = function () { listSource = 'awn'; listFilter = 'ALL'; loadLists(); };
+      document.getElementById('ls-ani').onclick = function () { listSource = 'ani'; listFilter = 'ALL'; loadLists(); };
+      document.getElementById(listSource === 'awn' ? 'ls-awn' : 'ls-ani').className = 'on';
+      if (listSource === 'awn') { loadAwnList(); } else { showAniForm(); }
+    }
+
+    function renderListGrid(rows, targetId) {
+      var body = document.getElementById(targetId);
+      var keys = ['ALL'].concat(Object.keys(STATUS));
+      var bar = keys.map(function (k) {
+        var n = k === 'ALL' ? rows.length : rows.filter(function (x) { return x.status === k; }).length;
+        return '<button data-f="' + k + '"' + (listFilter === k ? ' class="on"' : '') + '>' + (k === 'ALL' ? 'All' : STATUS[k]) + ' ' + n + '</button>';
+      }).join('');
+      var shown = rows.filter(function (x) { return listFilter === 'ALL' || x.status === listFilter; });
+      body.innerHTML = '<div class="mailtabs lst-tabs">' + bar + '</div>' + (shown.length ? '<div class="grid"></div>' : '<p class="hint">Nothing here yet.</p>');
+      body.querySelectorAll('.lst-tabs button').forEach(function (b) {
+        b.onclick = function () { listFilter = b.getAttribute('data-f'); renderListGrid(rows, targetId); };
+      });
+      var g = body.querySelector('.grid');
+      if (g) { shown.forEach(function (x, i) { g.innerHTML += posterHtml(x.media, i); }); }
+    }
+
+    function loadAwnList() {
+      var body = document.getElementById('ls-body');
+      if (!myProfile) {
+        body.innerHTML = '<div class="card"><p>Sign in to keep your own watchlist.</p><button class="btn" id="ls-signin">Sign in</button></div>';
+        document.getElementById('ls-signin').onclick = goMail;
+        return;
+      }
+      body.textContent = 'Loading...';
+      sb.from('watchlist').select('*').eq('user_id', myProfile.id).order('updated_at', { ascending: false }).then(function (r) {
+        if (r.error) { body.textContent = 'Could not load your list: ' + r.error.message; return; }
+        if (!r.data.length) { body.innerHTML = '<div class="card"><p>Your list is empty. Open any anime and use the My list box to add it.</p></div>'; return; }
+        renderListGrid(r.data.map(function (w) {
+          return {
+            status: w.status,
+            media: { id: Math.abs(w.media_id), type: w.media_id < 0 ? 'MANGA' : 'ANIME', title: { english: w.media_title, romaji: w.media_title }, coverImage: { large: w.cover_url }, siteUrl: w.site_url, genres: [] }
+          };
+        }), 'ls-body');
+      });
+    }
+
+    function showAniForm() {
+      var body = document.getElementById('ls-body');
+      body.innerHTML =
+        '<div class="card"><p class="hint">See any public AniList anime list. Type a username and press Load.</p>' +
+        '<div class="searchbox" style="max-width:420px;margin:0"><input id="ani-name" type="text" placeholder="AniList username" value="' + esc(aniUser) + '"><button id="ani-go" type="button">Load</button></div></div>' +
+        '<div id="ani-res"></div>';
+      var go = function () {
+        var name = document.getElementById('ani-name').value.trim();
+        if (!name) { return; }
+        aniUser = name;
+        try { localStorage.setItem('awn_anilist_user', name); } catch (e) {}
+        loadAni(name);
+      };
+      document.getElementById('ani-go').onclick = go;
+      document.getElementById('ani-name').onkeydown = function (e) { if (e.key === 'Enter') { go(); } };
+      if (aniUser) { loadAni(aniUser); }
+    }
+
+    function loadAni(name) {
+      var res = document.getElementById('ani-res');
+      res.textContent = 'Loading...';
+      anilist('query ($n: String) { MediaListCollection(userName: $n, type: ANIME) { lists { entries { status media { ' + listFields + ' } } } } }', { n: name })
+        .then(function (data) {
+          var seen = {};
+          var rows = [];
+          data.data.MediaListCollection.lists.forEach(function (l) {
+            l.entries.forEach(function (en) {
+              if (seen[en.media.id]) { return; }
+              seen[en.media.id] = true;
+              var st = (en.status === 'CURRENT' || en.status === 'REPEATING') ? 'WATCHING' : en.status;
+              rows.push({ status: st, media: en.media });
+            });
+          });
+          renderListGrid(rows, 'ani-res');
+        })
+        .catch(function (e) { res.textContent = 'Could not load that list: ' + e.message; });
     }
 
     // ---------- mail: sign in / sign up ----------
