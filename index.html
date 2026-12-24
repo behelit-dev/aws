@@ -8,31 +8,30 @@
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; background: #120a24; color: #efe9ff; font-size: 16px; }
     a { color: inherit; text-decoration: none; }
+    #errbar { display: none; background: #5a1030; color: #ffd3de; padding: 10px 16px; font-size: 14px; }
 
-    header { position: sticky; top: 0; z-index: 10; background: rgba(24, 14, 46, 0.88); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 20px; padding: 12px 28px; border-bottom: 1px solid #2f2158; flex-wrap: wrap; }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(24, 14, 46, 0.9); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid #2f2158; flex-wrap: wrap; }
     .logo { font-size: 28px; font-weight: 800; letter-spacing: 2px; cursor: pointer; background: linear-gradient(90deg, #b388ff, #7c4dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
     nav { display: flex; gap: 6px; flex-wrap: wrap; }
     nav a { padding: 8px 14px; border-radius: 20px; font-weight: 600; color: #bfaee8; cursor: pointer; transition: all 0.25s; }
     nav a:hover { background: #2a1d4d; color: #fff; }
     nav a.active { background: linear-gradient(90deg, #7c4dff, #a56bff); color: #fff; }
-    .searchbox { flex: 1; display: flex; min-width: 220px; max-width: 520px; margin-left: auto; }
-    .searchbox input { flex: 1; padding: 11px 18px; border: 2px solid #3a2a68; border-radius: 30px 0 0 30px; font-size: 15px; outline: none; background: #1b1233; color: #efe9ff; transition: border-color 0.25s; }
+    .searchbox { flex: 1; display: flex; min-width: 200px; max-width: 480px; margin-left: auto; }
+    .searchbox input { flex: 1; min-width: 0; padding: 11px 18px; border: 2px solid #3a2a68; border-radius: 30px 0 0 30px; font-size: 15px; outline: none; background: #1b1233; color: #efe9ff; }
     .searchbox input::placeholder { color: #8f82b3; }
     .searchbox input:focus { border-color: #9d6bff; }
-    .searchbox button { padding: 11px 22px; border: none; border-radius: 0 30px 30px 0; background: linear-gradient(90deg, #7c4dff, #a56bff); color: #fff; font-weight: 700; cursor: pointer; transition: opacity 0.25s; }
-    .searchbox button:hover { opacity: 0.88; }
+    .searchbox button { padding: 11px 22px; border: none; border-radius: 0 30px 30px 0; background: linear-gradient(90deg, #7c4dff, #a56bff); color: #fff; font-weight: 700; cursor: pointer; }
 
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 28px; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px; }
     .view { display: none; }
     .view.show { display: block; animation: fadeUp 0.5s ease both; }
     .home { display: grid; grid-template-columns: 2.4fr 1fr; gap: 28px; }
-    @media (max-width: 900px) { .home { grid-template-columns: 1fr; } .wrap { padding: 16px; } }
-
+    @media (max-width: 900px) { .home { grid-template-columns: 1fr; } .wrap { padding: 14px; } }
     h2 { margin: 0 0 16px; font-size: 22px; color: #d4c2ff; }
     .note { color: #8f82b3; margin: -8px 0 16px; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
-    .poster { position: relative; display: block; border-radius: 16px; overflow: hidden; background: #1f1536; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); transition: transform 0.3s ease, box-shadow 0.3s ease; animation: fadeUp 0.6s ease both; }
+    .poster { position: relative; display: block; cursor: pointer; border-radius: 16px; overflow: hidden; background: #1f1536; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); transition: transform 0.3s ease, box-shadow 0.3s ease; animation: fadeUp 0.6s ease both; }
     .poster:hover { transform: translateY(-8px) scale(1.03); box-shadow: 0 14px 34px rgba(157, 107, 255, 0.5); }
     .poster img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; transition: transform 0.4s ease; }
     .poster:hover img { transform: scale(1.08); }
@@ -52,23 +51,26 @@
     .rank li:nth-child(-n+3) b { background: linear-gradient(135deg, #7c4dff, #b388ff); color: #fff; }
     .bignews { max-width: 820px; }
 
-    /* ---------- Mail ---------- */
-    .authbox { max-width: 420px; margin: 20px auto; }
-    .authbox input, .compose input, .compose textarea { width: 100%; padding: 12px 14px; margin-bottom: 12px; border: 2px solid #3a2a68; border-radius: 12px; background: #120a24; color: #efe9ff; font-size: 15px; font-family: inherit; outline: none; }
-    .authbox input:focus, .compose input:focus, .compose textarea:focus { border-color: #9d6bff; }
-    .compose textarea { min-height: 160px; resize: vertical; }
-    .btn { padding: 11px 22px; border: none; border-radius: 24px; background: linear-gradient(90deg, #7c4dff, #a56bff); color: #fff; font-weight: 700; cursor: pointer; font-size: 15px; transition: opacity 0.25s, transform 0.2s; }
-    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn { padding: 11px 22px; border: none; border-radius: 24px; background: linear-gradient(90deg, #7c4dff, #a56bff); color: #fff; font-weight: 700; cursor: pointer; font-size: 15px; display: inline-block; transition: opacity 0.25s; }
+    .btn:hover { opacity: 0.9; }
     .btn.ghost { background: #2a1d4d; color: #d4c2ff; }
+    .btn.small { padding: 8px 16px; font-size: 14px; }
     .linkbtn { background: none; border: none; color: #b388ff; cursor: pointer; font-size: 14px; padding: 0; }
     .msg-ok { color: #8be3a8; margin: 8px 0; }
     .msg-err { color: #ff8fa3; margin: 8px 0; }
+    .hint { color: #8f82b3; font-size: 13px; margin: 6px 0; }
+    .authbox input, .compose input, .compose textarea, .modal-card input[type=text], .modal-card textarea, .modal-card select { width: 100%; padding: 11px 14px; margin-bottom: 12px; border: 2px solid #3a2a68; border-radius: 12px; background: #120a24; color: #efe9ff; font-size: 15px; font-family: inherit; outline: none; }
+    .authbox input:focus, .compose input:focus, .compose textarea:focus, .modal-card input:focus, .modal-card textarea:focus, .modal-card select:focus { border-color: #9d6bff; }
+    .compose textarea { min-height: 160px; resize: vertical; }
+    .modal-card textarea { min-height: 90px; resize: vertical; }
+    .authbox { max-width: 420px; margin: 20px auto; }
+
     .mailbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     .mailbar .who { margin-right: auto; color: #bfaee8; }
     .mailtabs { display: flex; gap: 6px; margin-bottom: 14px; }
     .mailtabs button { padding: 8px 16px; border: none; border-radius: 20px; background: #2a1d4d; color: #bfaee8; font-weight: 600; cursor: pointer; }
     .mailtabs button.on { background: linear-gradient(90deg, #7c4dff, #a56bff); color: #fff; }
-    .mail-row { padding: 12px 6px; border-bottom: 1px solid #2a1d4d; cursor: pointer; transition: background 0.2s; border-radius: 8px; }
+    .mail-row { padding: 12px 6px; border-bottom: 1px solid #2a1d4d; cursor: pointer; border-radius: 8px; }
     .mail-row:hover { background: #241a40; }
     .mail-row.unread strong { color: #fff; }
     .mail-row.unread::before { content: '\2022 '; color: #b388ff; }
@@ -76,38 +78,29 @@
     .mail-row .snip { color: #a79bc7; }
     .reader h3 { margin: 0 0 6px; color: #d4c2ff; }
     .reader .meta { color: #8f82b3; margin-bottom: 16px; font-size: 14px; }
-    .reader .text { white-space: pre-wrap; line-height: 1.6; margin-bottom: 18px; }
+    .reader .text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; margin-bottom: 18px; }
 
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-    footer { text-align: center; color: #8f82b3; padding: 24px; font-size: 13px; }
-  </style>
-  <style>
     #profile-corner { display: flex; align-items: center; }
-    .pc-btn { display: flex; align-items: center; gap: 8px; background: #241a40; border: 1px solid #3a2a68; border-radius: 30px; padding: 4px 14px 4px 4px; color: #efe9ff; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.25s; }
+    .pc-btn { display: flex; align-items: center; gap: 8px; background: #241a40; border: 1px solid #3a2a68; border-radius: 30px; padding: 4px 14px 4px 4px; color: #efe9ff; font-weight: 600; font-size: 14px; cursor: pointer; }
     .pc-btn:hover { background: #2f2158; }
     .pc-btn span { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .av { border-radius: 50%; object-fit: cover; display: block; flex-shrink: 0; }
     .av-letter { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #7c4dff, #b388ff); color: #fff; font-weight: 800; }
-    .btn.small { padding: 8px 16px; font-size: 14px; }
-    .poster { cursor: pointer; }
+
     #modal { position: fixed; inset: 0; z-index: 100; background: rgba(8, 3, 20, 0.78); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 30px 14px; }
     #modal.open { display: flex; }
     .modal-card { position: relative; width: 100%; max-width: 720px; background: #1b1233; border: 1px solid #3a2a68; border-radius: 20px; padding: 26px; animation: fadeUp 0.35s ease both; }
     .modal-x { position: absolute; top: 10px; right: 16px; background: none; border: none; color: #bfaee8; font-size: 30px; line-height: 1; cursor: pointer; }
     .modal-card h2 { margin: 0 30px 14px 0; }
-    .modal-card input[type=text], .modal-card textarea, .modal-card select { width: 100%; padding: 11px 14px; margin-bottom: 12px; border: 2px solid #3a2a68; border-radius: 12px; background: #120a24; color: #efe9ff; font-size: 15px; font-family: inherit; outline: none; }
-    .modal-card input:focus, .modal-card textarea:focus, .modal-card select:focus { border-color: #9d6bff; }
-    .modal-card textarea { min-height: 90px; resize: vertical; }
     .lbl { display: block; margin: 8px 0 6px; color: #bfaee8; font-size: 14px; font-weight: 600; }
     .static { padding: 11px 14px; margin-bottom: 12px; border-radius: 12px; background: #241a40; color: #d4c2ff; }
-    .hint { color: #8f82b3; font-size: 13px; margin: 6px 0; }
     .prof-top { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; }
     .detail { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; }
     .d-cover { width: 170px; border-radius: 14px; object-fit: cover; align-self: flex-start; }
     .d-info { flex: 1; min-width: 220px; }
     .d-meta { color: #a79bc7; margin-bottom: 10px; font-size: 14px; }
     .d-genres span { display: inline-block; padding: 3px 10px; margin: 0 6px 6px 0; border-radius: 14px; background: #2a1d4d; color: #c9b6ff; font-size: 12px; }
-    .d-desc { color: #d8ceef; line-height: 1.55; font-size: 14px; }
+    .d-desc { color: #d8ceef; line-height: 1.55; font-size: 14px; white-space: pre-wrap; }
     .rv-head { margin: 20px 0 12px; color: #d4c2ff; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .rv-head span { color: #b388ff; font-size: 14px; }
     .rv-form { background: #241a40; border-radius: 14px; padding: 14px; margin-bottom: 16px; }
@@ -118,10 +111,15 @@
     .rv-score { background: linear-gradient(90deg, #7c4dff, #a56bff); color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 700; }
     .rv-top small { color: #8f82b3; }
     .rv-body { margin-top: 6px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: #e4dcf7; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    footer { text-align: center; color: #8f82b3; padding: 24px; font-size: 13px; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+  <div id="errbar"></div>
+
   <header>
     <div class="logo" onclick="show('home')">AWN</div>
     <nav id="nav">
@@ -140,7 +138,6 @@
   </header>
 
   <div class="wrap">
-
     <section class="view show" id="v-home">
       <div class="home">
         <main>
@@ -148,14 +145,8 @@
           <div class="grid" id="home-trending">Loading...</div>
         </main>
         <aside>
-          <div class="card">
-            <h2>Top Headlines</h2>
-            <ul class="news" id="home-news"><li>Loading news...</li></ul>
-          </div>
-          <div class="card">
-            <h2>Popular Right Now</h2>
-            <ul class="rank" id="home-rank"><li>Loading...</li></ul>
-          </div>
+          <div class="card"><h2>Top Headlines</h2><ul class="news" id="home-news"><li>Loading news...</li></ul></div>
+          <div class="card"><h2>Popular Right Now</h2><ul class="rank" id="home-rank"><li>Loading...</li></ul></div>
         </aside>
       </div>
     </section>
@@ -166,26 +157,10 @@
       <div class="card bignews"><ul class="news" id="all-news"><li>Loading news...</li></ul></div>
     </section>
 
-    <section class="view" id="v-trending">
-      <h2>Trending Anime</h2>
-      <div class="grid" id="grid-trending">Loading...</div>
-    </section>
-
-    <section class="view" id="v-seasonal">
-      <h2 id="season-title">This Season</h2>
-      <div class="grid" id="grid-seasonal">Loading...</div>
-    </section>
-
-    <section class="view" id="v-manga">
-      <h2>Trending Manga</h2>
-      <div class="grid" id="grid-manga">Loading...</div>
-    </section>
-
-    <section class="view" id="v-mail">
-      <h2>AWN Mail</h2>
-      <div id="mail-app"><div class="card"><p>Loading mail...</p></div></div>
-    </section>
-
+    <section class="view" id="v-trending"><h2>Trending Anime</h2><div class="grid" id="grid-trending">Loading...</div></section>
+    <section class="view" id="v-seasonal"><h2 id="season-title">This Season</h2><div class="grid" id="grid-seasonal">Loading...</div></section>
+    <section class="view" id="v-manga"><h2>Trending Manga</h2><div class="grid" id="grid-manga">Loading...</div></section>
+    <section class="view" id="v-mail"><h2>AWN Mail</h2><div id="mail-app"><div class="card"><p>Loading mail...</p></div></div></section>
   </div>
 
   <footer>AWN - Anime World News</footer>
@@ -197,52 +172,66 @@
     </div>
   </div>
 
+  <!-- SCRIPT 1: tabs, news, posters (works without Supabase) -->
   <script>
     function esc(s) {
       return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    function showErr(t) {
+      var b = document.getElementById('errbar');
+      b.textContent = t + '  (send this message to Claude)';
+      b.style.display = 'block';
+    }
+    window.addEventListener('error', function (e) { showErr('Error: ' + e.message); });
+    window.addEventListener('unhandledrejection', function (e) {
+      showErr('Error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+    });
 
     // ---------- Tabs ----------
     function show(name) {
       document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('show'); });
       document.getElementById('v-' + name).classList.add('show');
-      document.querySelectorAll('#nav a').forEach(function (a) {
-        a.classList.toggle('active', a.dataset.view === name);
-      });
+      document.querySelectorAll('#nav a').forEach(function (a) { a.classList.toggle('active', a.dataset.view === name); });
       window.scrollTo(0, 0);
     }
     document.querySelectorAll('#nav a').forEach(function (a) {
       a.addEventListener('click', function () { show(a.dataset.view); });
     });
 
-    // ---------- AniList helper ----------
+    // ---------- AniList ----------
     function anilist(query) {
       return fetch('https://graphql.anilist.co', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ query: query })
-      }).then(function (r) { return r.json(); });
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j.errors) { throw new Error('AniList: ' + j.errors[0].message); }
+        return j;
+      });
     }
+
+    var mediaById = {};
+    // Anime and manga can share an AniList id, so manga uses the negative id
+    function mkey(a) { return a.type === 'MANGA' ? -a.id : a.id; }
 
     function posterHtml(a, i) {
-      var name = esc(a.title.english || a.title.romaji);
       mediaById[mkey(a)] = a;
-      return '<a class="poster" data-id="' + mkey(a) + '" style="animation-delay:' + (i * 0.04) + 's" href="' + a.siteUrl + '" target="_blank"><img src="' + a.coverImage.large + '" alt=""><p>' + name + '</p></a>';
+      var name = esc(a.title.english || a.title.romaji);
+      return '<a class="poster" data-id="' + mkey(a) + '" style="animation-delay:' + (i * 0.04) + 's" href="' + esc(a.siteUrl) + '" target="_blank"><img src="' + esc(a.coverImage.large) + '" alt=""><p>' + name + '</p></a>';
     }
-
     function fillGrid(id, list) {
       var box = document.getElementById(id);
       box.innerHTML = '';
       list.forEach(function (a, i) { box.innerHTML += posterHtml(a, i); });
     }
-
-    function failGrid(id) {
+    function failGrid(id, e) {
       document.getElementById(id).textContent = 'Could not load right now. Try again in a moment.';
+      if (e && e.message) { showErr(e.message); }
     }
 
     var fields = 'id type title { romaji english } coverImage { large } siteUrl description(asHtml: false) genres format episodes chapters seasonYear';
 
-    // ---------- Trending anime (home + trending tab + ranking) ----------
+    // Trending anime: home grid, trending tab, top ten list
     anilist('query { Page(page: 1, perPage: 24) { media(type: ANIME, sort: TRENDING_DESC) { ' + fields + ' } } }')
       .then(function (data) {
         var list = data.data.Page.media;
@@ -251,17 +240,16 @@
         var rank = document.getElementById('home-rank');
         rank.innerHTML = '';
         list.slice(0, 10).forEach(function (a, i) {
-          var name = esc(a.title.english || a.title.romaji);
-          rank.innerHTML += '<li><b>' + (i + 1) + '</b><a href="' + a.siteUrl + '" target="_blank">' + name + '</a></li>';
+          rank.innerHTML += '<li><b>' + (i + 1) + '</b><a href="' + esc(a.siteUrl) + '" target="_blank">' + esc(a.title.english || a.title.romaji) + '</a></li>';
         });
       })
-      .catch(function () {
-        failGrid('home-trending');
+      .catch(function (e) {
+        failGrid('home-trending', e);
         failGrid('grid-trending');
         document.getElementById('home-rank').innerHTML = '<li>Could not load.</li>';
       });
 
-    // ---------- Seasonal anime ----------
+    // Seasonal anime
     var now = new Date();
     var month = now.getMonth();
     var season = month < 3 ? 'WINTER' : month < 6 ? 'SPRING' : month < 9 ? 'SUMMER' : 'FALL';
@@ -269,20 +257,20 @@
     document.getElementById('season-title').textContent = season.charAt(0) + season.slice(1).toLowerCase() + ' ' + year + ' Anime';
     anilist('query { Page(page: 1, perPage: 24) { media(type: ANIME, season: ' + season + ', seasonYear: ' + year + ', sort: POPULARITY_DESC) { ' + fields + ' } } }')
       .then(function (data) { fillGrid('grid-seasonal', data.data.Page.media); })
-      .catch(function () { failGrid('grid-seasonal'); });
+      .catch(function (e) { failGrid('grid-seasonal', e); });
 
-    // ---------- Trending manga ----------
+    // Trending manga
     anilist('query { Page(page: 1, perPage: 24) { media(type: MANGA, sort: TRENDING_DESC) { ' + fields + ' } } }')
       .then(function (data) { fillGrid('grid-manga', data.data.Page.media); })
-      .catch(function () { failGrid('grid-manga'); });
+      .catch(function (e) { failGrid('grid-manga', e); });
 
-    // ---------- News from Anime News Network ----------
+    // News from Anime News Network
     var feed = 'https://www.animenewsnetwork.com/all/rss.xml?ann-edition=us';
     fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed))
       .then(function (r) { return r.json(); })
       .then(function (data) {
         function row(n) {
-          return '<li><a href="' + n.link + '" target="_blank">' + esc(n.title) + '</a><small>' + esc(n.pubDate.slice(0, 10)) + '</small></li>';
+          return '<li><a href="' + esc(n.link) + '" target="_blank">' + esc(n.title) + '</a><small>' + esc(String(n.pubDate).slice(0, 10)) + '</small></li>';
         }
         var home = document.getElementById('home-news');
         var all = document.getElementById('all-news');
@@ -295,214 +283,32 @@
         document.getElementById('home-news').innerHTML = '<li>Could not load news right now.</li>';
         document.getElementById('all-news').innerHTML = '<li>Could not load news right now.</li>';
       });
+  </script>
 
-    // ======================= AWN MAIL =======================
-    var SUPABASE_URL = 'https://pmwvfllabtfvgotyeftz.supabase.co';
-    var SUPABASE_KEY = 'sb_publishable_lbU1yWiUNVpQzuSSUiiPng_2LKJte0S';
-    var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    var mailBox = document.getElementById('mail-app');
-    var me = null;       // signed-in user
-    var myHandle = '';   // their AWN handle
+  <!-- SCRIPT 2: sign in, mail, profile, reviews (needs Supabase) -->
+  <script>
+  (function () {
+    if (!window.supabase) { showErr('Supabase failed to load, so mail, profiles and reviews are off.'); return; }
+
+    var sb = window.supabase.createClient('https://pmwvfllabtfvgotyeftz.supabase.co', 'sb_publishable_lbU1yWiUNVpQzuSSUiiPng_2LKJte0S');
+    var me = null;
+    var myProfile = null;
     var folder = 'inbox';
-    var profileCache = {};
+    var mailStarted = false;
+    var nameCache = {};
+    var mailBox = document.getElementById('mail-app');
 
-    function mailMsg(text, ok) {
-      var el = document.getElementById('mail-note');
+    // ---------- helpers ----------
+    function say(id, text, ok) {
+      var el = document.getElementById(id);
       if (el) { el.className = ok ? 'msg-ok' : 'msg-err'; el.textContent = text; }
     }
-
-    // ----- Auth screen -----
-    function showAuth(mode) {
-      var signup = mode === 'signup';
-      mailBox.innerHTML =
-        '<div class="card authbox">' +
-        '<h2>' + (signup ? 'Create your AWN account' : 'Sign in to AWN Mail') + '</h2>' +
-        (signup ? '<input id="m-handle" placeholder="Choose a name (letters, numbers, _)" autocomplete="off">' : '') +
-        '<input id="m-email" type="email" placeholder="Email (only used to log in)">' +
-        '<input id="m-pass" type="password" placeholder="Password (6+ characters)">' +
-        '<div id="mail-note"></div>' +
-        '<button class="btn" id="m-go">' + (signup ? 'Sign up' : 'Sign in') + '</button> ' +
-        '<button class="linkbtn" id="m-switch">' + (signup ? 'I already have an account' : 'Create an account') + '</button>' +
-        (signup ? '<p style="color:#8f82b3;font-size:13px">Your AWN address will be yourname@awn. You can message other AWN users.</p>' : '') +
-        '</div>';
-      document.getElementById('m-switch').onclick = function () { showAuth(signup ? 'login' : 'signup'); };
-      document.getElementById('m-go').onclick = signup ? doSignup : doLogin;
-    }
-
-    function doSignup() {
-      var handle = document.getElementById('m-handle').value.trim().toLowerCase();
-      var email = document.getElementById('m-email').value.trim();
-      var pass = document.getElementById('m-pass').value;
-      if (!/^[a-z0-9_]{3,20}$/.test(handle)) { mailMsg('Name must be 3 to 20 letters, numbers or underscores.', false); return; }
-      if (pass.length < 6) { mailMsg('Password needs at least 6 characters.', false); return; }
-      mailMsg('Creating your account...', true);
-      sb.auth.signUp({ email: email, password: pass }).then(function (res) {
-        if (res.error) { mailMsg(res.error.message, false); return; }
-        var user = res.data.user;
-        if (!res.data.session) { mailMsg('Account created. Check your email to confirm, then sign in.', true); return; }
-        sb.from('profiles').insert({ id: user.id, handle: handle }).then(function (r2) {
-          if (r2.error) {
-            var taken = r2.error.message.indexOf('duplicate') > -1;
-            mailMsg(taken ? 'That name is taken. Try another.' : r2.error.message, false);
-            return;
-          }
-          startMail();
-        });
-      });
-    }
-
-    function doLogin() {
-      var email = document.getElementById('m-email').value.trim();
-      var pass = document.getElementById('m-pass').value;
-      mailMsg('Signing in...', true);
-      sb.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
-        if (res.error) { mailMsg(res.error.message, false); return; }
-        startMail();
-      });
-    }
-
-    // ----- Start / check session -----
-    function startMail() {
-      sb.auth.getSession().then(function (res) {
-        var session = res.data.session;
-        if (!session) { showAuth('login'); return; }
-        me = session.user;
-        sb.from('profiles').select('handle').eq('id', me.id).maybeSingle().then(function (r) {
-          if (r.data) { myHandle = r.data.handle; showMailApp(); }
-          else { showPickHandle(); }
-        });
-      });
-    }
-
-    // Account exists but has no name yet
-    function showPickHandle() {
-      mailBox.innerHTML =
-        '<div class="card authbox"><h2>Pick your AWN name</h2>' +
-        '<input id="m-handle" placeholder="Letters, numbers, _" autocomplete="off">' +
-        '<div id="mail-note"></div><button class="btn" id="m-pick">Save name</button></div>';
-      document.getElementById('m-pick').onclick = function () {
-        var handle = document.getElementById('m-handle').value.trim().toLowerCase();
-        if (!/^[a-z0-9_]{3,20}$/.test(handle)) { mailMsg('Name must be 3 to 20 letters, numbers or underscores.', false); return; }
-        sb.from('profiles').insert({ id: me.id, handle: handle }).then(function (r) {
-          if (r.error) { mailMsg(r.error.message.indexOf('duplicate') > -1 ? 'That name is taken.' : r.error.message, false); return; }
-          myHandle = handle; showMailApp();
-        });
-      };
-    }
-
-    // ----- Main mail screen -----
-    function showMailApp() {
-      mailBox.innerHTML =
-        '<div class="mailbar"><span class="who">Signed in as <b>' + esc(myHandle) + '@awn</b></span>' +
-        '<button class="btn" id="m-compose">Compose</button>' +
-        '<button class="btn ghost" id="m-out">Sign out</button></div>' +
-        '<div class="mailtabs"><button id="t-inbox">Inbox</button><button id="t-sent">Sent</button></div>' +
-        '<div class="card" id="mail-main">Loading...</div>';
-      document.getElementById('m-compose').onclick = function () { showCompose('', ''); };
-      document.getElementById('m-out').onclick = function () { sb.auth.signOut().then(function () { me = null; showAuth('login'); }); };
-      document.getElementById('t-inbox').onclick = function () { folder = 'inbox'; loadFolder(); };
-      document.getElementById('t-sent').onclick = function () { folder = 'sent'; loadFolder(); };
-      loadFolder();
-    }
-
-    function handleFor(id) {
-      if (profileCache[id]) { return Promise.resolve(profileCache[id]); }
-      return sb.from('profiles').select('handle').eq('id', id).maybeSingle().then(function (r) {
-        var h = r.data ? r.data.handle : 'unknown';
-        profileCache[id] = h;
-        return h;
-      });
-    }
-
-    function loadFolder() {
-      document.getElementById('t-inbox').className = folder === 'inbox' ? 'on' : '';
-      document.getElementById('t-sent').className = folder === 'sent' ? 'on' : '';
-      var col = folder === 'inbox' ? 'recipient_id' : 'sender_id';
-      var main = document.getElementById('mail-main');
-      main.innerHTML = 'Loading...';
-      sb.from('messages').select('*').eq(col, me.id).order('created_at', { ascending: false }).limit(50).then(function (r) {
-        if (r.error) { main.textContent = 'Could not load mail: ' + r.error.message; return; }
-        if (!r.data.length) { main.innerHTML = '<p style="color:#8f82b3">' + (folder === 'inbox' ? 'Your inbox is empty.' : 'Nothing sent yet.') + '</p>'; return; }
-        var otherIds = r.data.map(function (m) { return folder === 'inbox' ? m.sender_id : m.recipient_id; });
-        Promise.all(otherIds.map(handleFor)).then(function (names) {
-          main.innerHTML = '';
-          r.data.forEach(function (m, i) {
-            var row = document.createElement('div');
-            row.className = 'mail-row' + (folder === 'inbox' && !m.is_read ? ' unread' : '');
-            row.innerHTML = '<strong>' + esc(m.subject || '(no subject)') + '</strong>' +
-              '<small>' + (folder === 'inbox' ? 'From ' : 'To ') + esc(names[i]) + '@awn - ' + esc(new Date(m.created_at).toLocaleString()) + '</small>' +
-              '<span class="snip">' + esc(m.body.slice(0, 80)) + '</span>';
-            row.onclick = function () { openMessage(m, names[i]); };
-            main.appendChild(row);
-          });
-        });
-      });
-    }
-
-    function openMessage(m, otherName) {
-      var main = document.getElementById('mail-main');
-      main.innerHTML =
-        '<div class="reader"><button class="linkbtn" id="m-back">Back</button>' +
-        '<h3>' + esc(m.subject || '(no subject)') + '</h3>' +
-        '<div class="meta">' + (folder === 'inbox' ? 'From ' : 'To ') + esc(otherName) + '@awn - ' + esc(new Date(m.created_at).toLocaleString()) + '</div>' +
-        '<div class="text">' + esc(m.body) + '</div>' +
-        (folder === 'inbox' ? '<button class="btn" id="m-reply">Reply</button> <button class="btn ghost" id="m-del">Delete</button>' : '') +
-        '</div>';
-      document.getElementById('m-back').onclick = loadFolder;
-      if (folder === 'inbox') {
-        if (!m.is_read) { sb.from('messages').update({ is_read: true }).eq('id', m.id).then(function () {}); }
-        document.getElementById('m-reply').onclick = function () {
-          var subj = /^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject;
-          showCompose(otherName, subj);
-        };
-        document.getElementById('m-del').onclick = function () {
-          sb.from('messages').delete().eq('id', m.id).then(loadFolder);
-        };
-      }
-    }
-
-    function showCompose(to, subject) {
-      var main = document.getElementById('mail-main');
-      main.innerHTML =
-        '<div class="compose"><h2>New message</h2>' +
-        '<input id="c-to" placeholder="To (their AWN name, like lg)" value="' + esc(to) + '">' +
-        '<input id="c-sub" placeholder="Subject" value="' + esc(subject) + '">' +
-        '<textarea id="c-body" placeholder="Write your message..."></textarea>' +
-        '<div id="mail-note"></div>' +
-        '<button class="btn" id="c-send">Send</button> <button class="btn ghost" id="c-cancel">Cancel</button></div>';
-      document.getElementById('c-cancel').onclick = loadFolder;
-      document.getElementById('c-send').onclick = function () {
-        var toName = document.getElementById('c-to').value.trim().toLowerCase().replace(/@awn$/, '');
-        var sub = document.getElementById('c-sub').value.trim();
-        var body = document.getElementById('c-body').value.trim();
-        if (!toName) { mailMsg('Who is it for?', false); return; }
-        if (!body) { mailMsg('Write something first.', false); return; }
-        sb.from('profiles').select('id').eq('handle', toName).maybeSingle().then(function (r) {
-          if (!r.data) { mailMsg('No AWN user called ' + toName + '.', false); return; }
-          sb.from('messages').insert({ sender_id: me.id, recipient_id: r.data.id, subject: sub, body: body }).then(function (r2) {
-            if (r2.error) { mailMsg(r2.error.message, false); return; }
-            folder = 'sent'; loadFolder();
-          });
-        });
-      };
-    }
-
-    // ======================= PROFILE + REVIEWS =======================
-    var myProfile = null;
-    var mediaById = {};
-
-    // Anime and manga can share an AniList id, so manga uses the negative id
-    function mkey(a) { return a.type === 'MANGA' ? -a.id : a.id; }
-
     function avatarHtml(p, size) {
       var label = ((p && (p.display_name || p.handle)) || '?').charAt(0).toUpperCase();
       var st = 'width:' + size + 'px;height:' + size + 'px;';
-      if (p && p.avatar_url) {
-        return '<img class="av" style="' + st + '" src="' + esc(p.avatar_url) + '" alt="">';
-      }
+      if (p && p.avatar_url) { return '<img class="av" style="' + st + '" src="' + esc(p.avatar_url) + '" alt="">'; }
       return '<span class="av av-letter" style="' + st + 'font-size:' + Math.round(size * 0.45) + 'px">' + esc(label) + '</span>';
     }
-
     function openModal(html) {
       document.getElementById('modal-body').innerHTML = html;
       document.getElementById('modal').classList.add('open');
@@ -512,18 +318,30 @@
     document.getElementById('modal').addEventListener('click', function (e) { if (e.target.id === 'modal') { closeModal(); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); } });
 
-    function note(id, text, ok) {
-      var el = document.getElementById(id);
-      if (el) { el.className = ok ? 'msg-ok' : 'msg-err'; el.textContent = text; }
+    function startMailOnce() { if (!mailStarted) { mailStarted = true; startMail(); } }
+    function goMail() { closeModal(); show('mail'); startMailOnce(); }
+    document.querySelector('#nav a[data-view="mail"]').addEventListener('click', startMailOnce);
+
+    // ---------- who is signed in ----------
+    function loadMyProfile() {
+      return sb.auth.getSession().then(function (res) {
+        var s = res.data.session;
+        if (!s) { me = null; myProfile = null; renderCorner(); return; }
+        me = s.user;
+        return sb.from('profiles').select('id, handle, display_name, bio, avatar_url').eq('id', s.user.id).maybeSingle().then(function (r) {
+          if (r.error) {
+            showErr('Profile problem: ' + r.error.message + ' - run Step 1 in Supabase.');
+            return sb.from('profiles').select('id, handle').eq('id', s.user.id).maybeSingle().then(function (r2) {
+              myProfile = r2.data || null;
+              renderCorner();
+            });
+          }
+          myProfile = r.data || null;
+          renderCorner();
+        });
+      });
     }
 
-    function goMail() {
-      closeModal();
-      show('mail');
-      if (!mailStarted) { mailStarted = true; startMail(); }
-    }
-
-    // ----- Top right corner -----
     function renderCorner() {
       var c = document.getElementById('profile-corner');
       if (!myProfile) {
@@ -535,24 +353,16 @@
       document.getElementById('pc-open').onclick = openProfile;
     }
 
-    function loadMyProfile() {
-      return sb.auth.getSession().then(function (res) {
-        var s = res.data.session;
-        if (!s) { myProfile = null; renderCorner(); return; }
-        return sb.from('profiles').select('id, handle, display_name, bio, avatar_url').eq('id', s.user.id).maybeSingle().then(function (r) {
-          myProfile = r.data || null;
-          renderCorner();
+    sb.auth.onAuthStateChange(function (event) {
+      setTimeout(function () {
+        loadMyProfile().then(function () {
+          if (event === 'SIGNED_OUT' && mailStarted) { showAuth('login'); }
         });
-      });
-    }
-    sb.auth.onAuthStateChange(function () { setTimeout(loadMyProfile, 0); });
+      }, 0);
+    });
     loadMyProfile();
 
-    // After mail finishes signing someone in or up, refresh the corner
-    var _showMailApp = showMailApp;
-    showMailApp = function () { _showMailApp(); loadMyProfile(); };
-
-    // ----- Edit profile -----
+    // ---------- edit profile ----------
     function openProfile() {
       var p = myProfile;
       openModal(
@@ -574,19 +384,19 @@
         var f = this.files[0];
         if (!f) { return; }
         var okTypes = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
-        if (!okTypes[f.type]) { note('pf-note', 'Use a PNG, JPG or WebP picture.', false); return; }
-        if (f.size > 2 * 1024 * 1024) { note('pf-note', 'Picture must be under 2 MB.', false); return; }
+        if (!okTypes[f.type]) { say('pf-note', 'Use a PNG, JPG or WebP picture.', false); return; }
+        if (f.size > 2 * 1024 * 1024) { say('pf-note', 'Picture must be under 2 MB.', false); return; }
         var path = p.id + '/avatar-' + Date.now() + '.' + okTypes[f.type];
-        note('pf-note', 'Uploading...', true);
+        say('pf-note', 'Uploading...', true);
         sb.storage.from('avatars').upload(path, f, { contentType: f.type }).then(function (r) {
-          if (r.error) { note('pf-note', r.error.message, false); return; }
+          if (r.error) { say('pf-note', 'Upload failed: ' + r.error.message, false); return; }
           var url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
           sb.from('profiles').update({ avatar_url: url }).eq('id', p.id).then(function (r2) {
-            if (r2.error) { note('pf-note', r2.error.message, false); return; }
+            if (r2.error) { say('pf-note', 'Could not save picture: ' + r2.error.message, false); return; }
             myProfile.avatar_url = url;
             document.getElementById('pf-av').innerHTML = avatarHtml(myProfile, 84);
             renderCorner();
-            note('pf-note', 'Picture updated.', true);
+            say('pf-note', 'Picture updated.', true);
           });
         });
       };
@@ -595,23 +405,18 @@
         var name = document.getElementById('pf-name').value.trim();
         var bio = document.getElementById('pf-bio').value.trim();
         sb.from('profiles').update({ display_name: name || null, bio: bio || null }).eq('id', p.id).then(function (r) {
-          if (r.error) { note('pf-note', r.error.message, false); return; }
+          if (r.error) { say('pf-note', 'Could not save: ' + r.error.message, false); return; }
           myProfile.display_name = name || null;
           myProfile.bio = bio || null;
           renderCorner();
-          note('pf-note', 'Saved.', true);
+          say('pf-note', 'Saved.', true);
         });
       };
 
-      document.getElementById('pf-out').onclick = function () {
-        closeModal();
-        sb.auth.signOut().then(function () {
-          if (mailStarted) { me = null; showAuth('login'); }
-        });
-      };
+      document.getElementById('pf-out').onclick = function () { closeModal(); sb.auth.signOut(); };
     }
 
-    // ----- Anime / manga detail with reviews -----
+    // ---------- anime / manga detail with reviews ----------
     document.addEventListener('click', function (e) {
       var el = e.target.closest ? e.target.closest('.poster[data-id]') : null;
       if (el) { e.preventDefault(); openDetail(Number(el.getAttribute('data-id'))); }
@@ -620,7 +425,6 @@
     function openDetail(key) {
       var a = mediaById[key];
       if (!a) { return; }
-      var name = esc(a.title.english || a.title.romaji);
       var desc = (a.description || 'No description yet.').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '');
       var meta = [];
       if (a.format) { meta.push(a.format.replace(/_/g, ' ')); }
@@ -629,7 +433,7 @@
       if (a.seasonYear) { meta.push(a.seasonYear); }
       openModal(
         '<div class="detail"><img class="d-cover" src="' + esc(a.coverImage.large) + '" alt="">' +
-        '<div class="d-info"><h2>' + name + '</h2>' +
+        '<div class="d-info"><h2>' + esc(a.title.english || a.title.romaji) + '</h2>' +
         '<div class="d-meta">' + esc(meta.join(' - ')) + '</div>' +
         '<div class="d-genres">' + (a.genres || []).slice(0, 5).map(function (g) { return '<span>' + esc(g) + '</span>'; }).join('') + '</div>' +
         '<p class="d-desc">' + esc(desc.slice(0, 420)) + (desc.length > 420 ? '...' : '') + '</p>' +
@@ -701,7 +505,7 @@
           rating: Number(document.getElementById('rv-rating').value),
           body: document.getElementById('rv-text').value.trim()
         }, { onConflict: 'user_id,media_id' }).then(function (r) {
-          if (r.error) { note('rv-note', r.error.message, false); return; }
+          if (r.error) { say('rv-note', 'Could not save: ' + r.error.message, false); return; }
           openDetail(mkey(a));
         });
       };
@@ -712,11 +516,174 @@
       }
     }
 
-    // Load mail when the Mail tab is opened
-    var mailStarted = false;
-    document.querySelector('#nav a[data-view="mail"]').addEventListener('click', function () {
-      if (!mailStarted) { mailStarted = true; startMail(); }
-    });
+    // ---------- mail: sign in / sign up ----------
+    function showAuth(mode) {
+      var signup = mode === 'signup';
+      mailBox.innerHTML =
+        '<div class="card authbox">' +
+        '<h2>' + (signup ? 'Create your AWN account' : 'Sign in to AWN Mail') + '</h2>' +
+        (signup ? '<input id="m-handle" placeholder="Choose a name (letters, numbers, _)" autocomplete="off">' : '') +
+        '<input id="m-email" type="email" placeholder="Email (only used to log in)">' +
+        '<input id="m-pass" type="password" placeholder="Password (6+ characters)">' +
+        '<div id="mail-note"></div>' +
+        '<button class="btn" id="m-go">' + (signup ? 'Sign up' : 'Sign in') + '</button> ' +
+        '<button class="linkbtn" id="m-switch">' + (signup ? 'I already have an account' : 'Create an account') + '</button>' +
+        (signup ? '<p class="hint">Your AWN address will be yourname@awn. You can message other AWN users.</p>' : '') +
+        '</div>';
+      document.getElementById('m-switch').onclick = function () { showAuth(signup ? 'login' : 'signup'); };
+      document.getElementById('m-go').onclick = signup ? doSignup : doLogin;
+    }
+
+    function doSignup() {
+      var handle = document.getElementById('m-handle').value.trim().toLowerCase();
+      var email = document.getElementById('m-email').value.trim();
+      var pass = document.getElementById('m-pass').value;
+      if (!/^[a-z0-9_]{3,20}$/.test(handle)) { say('mail-note', 'Name must be 3 to 20 letters, numbers or underscores.', false); return; }
+      if (pass.length < 6) { say('mail-note', 'Password needs at least 6 characters.', false); return; }
+      say('mail-note', 'Creating your account...', true);
+      sb.auth.signUp({ email: email, password: pass }).then(function (res) {
+        if (res.error) { say('mail-note', res.error.message, false); return; }
+        if (!res.data.session) { say('mail-note', 'Account created. Check your email to confirm, then sign in.', true); return; }
+        sb.from('profiles').insert({ id: res.data.user.id, handle: handle }).then(function (r2) {
+          if (r2.error) {
+            say('mail-note', r2.error.message.indexOf('duplicate') > -1 ? 'That name is taken. Try another.' : r2.error.message, false);
+            return;
+          }
+          startMail();
+        });
+      });
+    }
+
+    function doLogin() {
+      var email = document.getElementById('m-email').value.trim();
+      var pass = document.getElementById('m-pass').value;
+      say('mail-note', 'Signing in...', true);
+      sb.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+        if (res.error) { say('mail-note', res.error.message, false); return; }
+        startMail();
+      });
+    }
+
+    function startMail() {
+      loadMyProfile().then(function () {
+        if (!me) { showAuth('login'); }
+        else if (!myProfile) { showPickHandle(); }
+        else { showMailApp(); }
+      });
+    }
+
+    function showPickHandle() {
+      mailBox.innerHTML =
+        '<div class="card authbox"><h2>Pick your AWN name</h2>' +
+        '<input id="m-handle" placeholder="Letters, numbers, _" autocomplete="off">' +
+        '<div id="mail-note"></div><button class="btn" id="m-pick">Save name</button></div>';
+      document.getElementById('m-pick').onclick = function () {
+        var handle = document.getElementById('m-handle').value.trim().toLowerCase();
+        if (!/^[a-z0-9_]{3,20}$/.test(handle)) { say('mail-note', 'Name must be 3 to 20 letters, numbers or underscores.', false); return; }
+        sb.from('profiles').insert({ id: me.id, handle: handle }).then(function (r) {
+          if (r.error) { say('mail-note', r.error.message.indexOf('duplicate') > -1 ? 'That name is taken.' : r.error.message, false); return; }
+          startMail();
+        });
+      };
+    }
+
+    // ---------- mail: inbox ----------
+    function showMailApp() {
+      mailBox.innerHTML =
+        '<div class="mailbar"><span class="who">Signed in as <b>' + esc(myProfile.handle) + '@awn</b></span>' +
+        '<button class="btn" id="m-compose">Compose</button>' +
+        '<button class="btn ghost" id="m-out">Sign out</button></div>' +
+        '<div class="mailtabs"><button id="t-inbox">Inbox</button><button id="t-sent">Sent</button></div>' +
+        '<div class="card" id="mail-main">Loading...</div>';
+      document.getElementById('m-compose').onclick = function () { showCompose('', ''); };
+      document.getElementById('m-out').onclick = function () { sb.auth.signOut(); };
+      document.getElementById('t-inbox').onclick = function () { folder = 'inbox'; loadFolder(); };
+      document.getElementById('t-sent').onclick = function () { folder = 'sent'; loadFolder(); };
+      loadFolder();
+    }
+
+    function handleFor(id) {
+      if (nameCache[id]) { return Promise.resolve(nameCache[id]); }
+      return sb.from('profiles').select('handle').eq('id', id).maybeSingle().then(function (r) {
+        var h = r.data ? r.data.handle : 'unknown';
+        nameCache[id] = h;
+        return h;
+      });
+    }
+
+    function loadFolder() {
+      document.getElementById('t-inbox').className = folder === 'inbox' ? 'on' : '';
+      document.getElementById('t-sent').className = folder === 'sent' ? 'on' : '';
+      var col = folder === 'inbox' ? 'recipient_id' : 'sender_id';
+      var main = document.getElementById('mail-main');
+      main.innerHTML = 'Loading...';
+      sb.from('messages').select('*').eq(col, me.id).order('created_at', { ascending: false }).limit(50).then(function (r) {
+        if (r.error) { main.textContent = 'Could not load mail: ' + r.error.message; return; }
+        if (!r.data.length) { main.innerHTML = '<p class="hint">' + (folder === 'inbox' ? 'Your inbox is empty.' : 'Nothing sent yet.') + '</p>'; return; }
+        var otherIds = r.data.map(function (m) { return folder === 'inbox' ? m.sender_id : m.recipient_id; });
+        Promise.all(otherIds.map(handleFor)).then(function (names) {
+          main.innerHTML = '';
+          r.data.forEach(function (m, i) {
+            var row = document.createElement('div');
+            row.className = 'mail-row' + (folder === 'inbox' && !m.is_read ? ' unread' : '');
+            row.innerHTML = '<strong>' + esc(m.subject || '(no subject)') + '</strong>' +
+              '<small>' + (folder === 'inbox' ? 'From ' : 'To ') + esc(names[i]) + '@awn - ' + esc(new Date(m.created_at).toLocaleString()) + '</small>' +
+              '<span class="snip">' + esc(m.body.slice(0, 80)) + '</span>';
+            row.onclick = function () { openMessage(m, names[i]); };
+            main.appendChild(row);
+          });
+        });
+      });
+    }
+
+    function openMessage(m, otherName) {
+      var main = document.getElementById('mail-main');
+      main.innerHTML =
+        '<div class="reader"><button class="linkbtn" id="m-back">Back</button>' +
+        '<h3>' + esc(m.subject || '(no subject)') + '</h3>' +
+        '<div class="meta">' + (folder === 'inbox' ? 'From ' : 'To ') + esc(otherName) + '@awn - ' + esc(new Date(m.created_at).toLocaleString()) + '</div>' +
+        '<div class="text">' + esc(m.body) + '</div>' +
+        (folder === 'inbox' ? '<button class="btn" id="m-reply">Reply</button> <button class="btn ghost" id="m-del">Delete</button>' : '') +
+        '</div>';
+      document.getElementById('m-back').onclick = loadFolder;
+      if (folder === 'inbox') {
+        if (!m.is_read) { sb.from('messages').update({ is_read: true }).eq('id', m.id).then(function () {}); }
+        document.getElementById('m-reply').onclick = function () {
+          showCompose(otherName, /^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject);
+        };
+        document.getElementById('m-del').onclick = function () {
+          sb.from('messages').delete().eq('id', m.id).then(loadFolder);
+        };
+      }
+    }
+
+    function showCompose(to, subject) {
+      var main = document.getElementById('mail-main');
+      main.innerHTML =
+        '<div class="compose"><h2>New message</h2>' +
+        '<input id="c-to" placeholder="To (their AWN name, like lg)" value="' + esc(to) + '">' +
+        '<input id="c-sub" placeholder="Subject" value="' + esc(subject) + '">' +
+        '<textarea id="c-body" placeholder="Write your message..."></textarea>' +
+        '<div id="mail-note"></div>' +
+        '<button class="btn" id="c-send">Send</button> <button class="btn ghost" id="c-cancel">Cancel</button></div>';
+      document.getElementById('c-cancel').onclick = loadFolder;
+      document.getElementById('c-send').onclick = function () {
+        var toName = document.getElementById('c-to').value.trim().toLowerCase().replace(/@awn$/, '');
+        var sub = document.getElementById('c-sub').value.trim();
+        var body = document.getElementById('c-body').value.trim();
+        if (!toName) { say('mail-note', 'Who is it for?', false); return; }
+        if (!body) { say('mail-note', 'Write something first.', false); return; }
+        sb.from('profiles').select('id').eq('handle', toName).maybeSingle().then(function (r) {
+          if (!r.data) { say('mail-note', 'No AWN user called ' + toName + '.', false); return; }
+          sb.from('messages').insert({ sender_id: me.id, recipient_id: r.data.id, subject: sub, body: body }).then(function (r2) {
+            if (r2.error) { say('mail-note', r2.error.message, false); return; }
+            folder = 'sent';
+            loadFolder();
+          });
+        });
+      };
+    }
+  })();
   </script>
 </body>
 </html>
