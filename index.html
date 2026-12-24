@@ -137,6 +137,83 @@
     @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
     footer { text-align: center; color: #8f82b3; padding: 24px; font-size: 13px; }
   </style>
+  <style>
+    /* ===== Theme: black and red ===== */
+    body { background: #0b0b0b; color: #f2f2f2; }
+    header { background: rgba(10, 10, 10, 0.94); border-bottom: 3px solid #e11d2e; }
+    .logo { background: linear-gradient(90deg, #ff4d5e, #e11d2e); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 900; }
+    nav a { color: #b5b5b5; border-radius: 4px; text-transform: uppercase; font-size: 13px; letter-spacing: 0.6px; }
+    nav a:hover { background: #1f1f1f; color: #fff; }
+    nav a.active { background: #e11d2e; color: #fff; }
+    .searchbox input { background: #141414; border-color: #333; border-radius: 4px 0 0 4px; color: #f2f2f2; }
+    .searchbox input::placeholder { color: #777; }
+    .searchbox input:focus { border-color: #e11d2e; }
+    .searchbox button { background: #e11d2e; border-radius: 0 4px 4px 0; }
+    h2 { color: #fff; border-left: 4px solid #e11d2e; padding-left: 12px; text-transform: uppercase; letter-spacing: 0.5px; font-size: 19px; }
+    .note, .hint { color: #8a8a8a; }
+
+    .poster { background: #161616; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6); }
+    .poster:hover { box-shadow: 0 14px 34px rgba(225, 29, 46, 0.45); }
+    .poster p { background: linear-gradient(transparent, rgba(0, 0, 0, 0.94)); }
+    .card { background: #141414; border-color: #2a2a2a; border-radius: 8px; }
+    .news li { border-bottom-color: #242424; }
+    .news li:hover a { color: #ff4d5e; }
+    .news small { color: #8a8a8a; }
+    .rank b { background: #222; color: #ddd; }
+    .rank li:nth-child(-n+3) b { background: #e11d2e; color: #fff; }
+
+    .btn { background: #e11d2e; border-radius: 4px; }
+    .btn.ghost { background: #242424; color: #eee; }
+    .linkbtn { color: #ff4d5e; }
+    .authbox input, .compose input, .compose textarea, .modal-card input[type=text], .modal-card textarea, .modal-card select { background: #0f0f0f; border-color: #333; color: #f2f2f2; border-radius: 4px; }
+    .authbox input:focus, .compose input:focus, .compose textarea:focus, .modal-card input:focus, .modal-card textarea:focus, .modal-card select:focus { border-color: #e11d2e; }
+
+    .mailbar .who { color: #b5b5b5; }
+    .mailtabs button { background: #222; color: #bbb; border-radius: 4px; text-transform: uppercase; font-size: 13px; letter-spacing: 0.4px; }
+    .mailtabs button.on { background: #e11d2e; color: #fff; }
+    .mail-row { border-bottom-color: #242424; border-radius: 4px; }
+    .mail-row:hover { background: #1b1b1b; }
+    .mail-row.unread::before { color: #ff4d5e; }
+    .mail-row small { color: #8a8a8a; }
+    .mail-row .snip { color: #9a9a9a; }
+    .reader h3 { color: #fff; }
+    .reader .meta { color: #8a8a8a; }
+
+    .pc-btn { background: #1a1a1a; border-color: #333; color: #f2f2f2; border-radius: 30px; }
+    .pc-btn:hover { background: #262626; }
+    .av-letter { background: #e11d2e; }
+
+    #modal { background: rgba(0, 0, 0, 0.84); }
+    .modal-card { background: #141414; border-color: #333; border-radius: 10px; }
+    .modal-x { color: #bbb; }
+    .lbl { color: #aaa; }
+    .static { background: #1c1c1c; color: #ddd; border-radius: 4px; }
+    .d-cover { border-radius: 6px; }
+    .d-meta { color: #9a9a9a; }
+    .d-genres span { background: #262626; color: #ff8a95; border-radius: 4px; }
+    .d-desc { color: #ddd; }
+    .rv-head { color: #fff; }
+    .rv-head span { color: #ff4d5e; }
+    .rv-form, .wl-box { background: #1b1b1b; border-radius: 8px; }
+    .rv-item { border-top-color: #242424; }
+    .rv-score { background: #e11d2e; border-radius: 4px; }
+    .rv-top small { color: #8a8a8a; }
+    .rv-body { color: #e8e8e8; }
+
+    .newscard { background: #141414; border-color: #2a2a2a; border-radius: 8px; }
+    .newscard:hover { border-color: #e11d2e; }
+    .newscard h3 { color: #f2f2f2; }
+    .newscard p { color: #bdbdbd; }
+    .n-img { border-radius: 6px; }
+    .n-meta { color: #8a8a8a; }
+    .n-meta b { color: #ff4d5e; text-transform: uppercase; letter-spacing: 0.4px; }
+    .n-tags span { background: #262626; color: #ff8a95; border-radius: 4px; }
+    .sch-row { background: #141414; border-color: #2a2a2a; border-radius: 8px; }
+    .sch-row:hover { border-color: #e11d2e; }
+    .sch-time { color: #ff4d5e; }
+    .sch-row small { color: #8a8a8a; }
+    footer { color: #777; }
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
