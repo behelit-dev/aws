@@ -740,6 +740,7 @@
             var p = pm[x.user_id] || { handle: 'unknown' };
             var item = document.createElement('div');
             item.className = 'rv-item';
+            item.setAttribute('data-uid', x.user_id);
             item.innerHTML = avatarHtml(p, 38) +
               '<div class="rv-main"><div class="rv-top"><b>' + esc(p.display_name || p.handle) + '</b>' +
               '<span class="rv-score">' + x.rating + ' / 10</span>' +
@@ -1096,5 +1097,6 @@
   </script>
 
   <script src="extras.js"></script>
+  <script src="social.js"></script>
 </body>
 </html>
