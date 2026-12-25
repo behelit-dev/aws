@@ -691,6 +691,7 @@
     });
 
     function openDetail(key) {
+      window.AWN_KEY = key;
       var a = mediaById[key];
       if (!a) { return; }
       var desc = (a.description || 'No description yet.').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '');
