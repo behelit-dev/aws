@@ -563,6 +563,7 @@
     var mailStarted = false;
     var nameCache = {};
     var mailBox = document.getElementById('mail-app');
+    window.AWN = { sb: sb, say: say, mailBox: mailBox, showAuth: showAuth, startMail: startMail };
 
     // ---------- helpers ----------
     function say(id, text, ok) {
@@ -623,6 +624,7 @@
       setTimeout(function () {
         loadMyProfile().then(function () {
           if (event === 'SIGNED_OUT' && mailStarted) { showAuth('login'); }
+          if (event === 'PASSWORD_RECOVERY') { window.AWN_RECOVERY = true; if (window.AWN_ONRECOVERY) { window.AWN_ONRECOVERY(); } }
         });
       }, 0);
     });
@@ -1086,5 +1088,7 @@
     }
   })();
   </script>
+
+  <script src="extras.js"></script>
 </body>
 </html>
