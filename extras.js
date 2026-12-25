@@ -11,7 +11,9 @@
     '.browse-controls input { flex: 1; min-width: 200px; }',
     '.browse-controls input:focus, .browse-controls select:focus { border-color: #e11d2e; }',
     '.modal-card input[type=password] { width: 100%; padding: 11px 14px; margin-bottom: 12px; border: 2px solid #333; border-radius: 4px; background: #0f0f0f; color: #f2f2f2; font-size: 15px; font-family: inherit; outline: none; }',
-    '.modal-card input[type=password]:focus { border-color: #e11d2e; }'
+    '.modal-card input[type=password]:focus { border-color: #e11d2e; }',
+    '.tr-frame { position: relative; width: 100%; padding-top: 56.25%; margin-top: 10px; border-radius: 8px; overflow: hidden; background: #000; }',
+    '.tr-frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }'
   ].join('\n');
   document.head.appendChild(style);
 
@@ -121,6 +123,47 @@
       run(true);
     });
   }
+
+  // ---------- Trailers in the detail window ----------
+  function embedUrl(t) {
+    if (!t || !t.id) { return ''; }
+    if (t.site === 'youtube') { return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(t.id) + '?autoplay=1&rel=0'; }
+    if (t.site === 'dailymotion') { return 'https://www.dailymotion.com/embed/video/' + encodeURIComponent(t.id) + '?autoplay=1'; }
+    return '';
+  }
+  function watchUrl(t) {
+    if (t.site === 'youtube') { return 'https://www.youtube.com/watch?v=' + encodeURIComponent(t.id); }
+    return 'https://www.dailymotion.com/video/' + encodeURIComponent(t.id);
+  }
+  function showTrailer(box, t) {
+    var src = embedUrl(t);
+    if (!src) { box.innerHTML = ''; return; }
+    box.innerHTML = '<button class="btn small" id="tr-play" type="button">Watch trailer</button>';
+    $('tr-play').onclick = function () {
+      box.innerHTML =
+        '<div class="tr-frame"><iframe src="' + src + '" title="Trailer" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' +
+        '<p class="hint">Trailer not playing? <a href="' + watchUrl(t) + '" target="_blank" rel="noopener" style="color:#ff4d5e">Open it on ' + (t.site === 'youtube' ? 'YouTube' : 'Dailymotion') + '</a></p>';
+    };
+  }
+
+  // Whenever an anime detail window opens, add the trailer button
+  new MutationObserver(function () {
+    var info = document.querySelector('#modal-body .d-info');
+    if (!info || $('tr-box')) { return; }
+    var a = mediaById[window.AWN_KEY];
+    if (!a) { return; }
+    var box = document.createElement('div');
+    box.id = 'tr-box';
+    box.style.marginTop = '12px';
+    info.appendChild(box);
+    if (a.trailer !== undefined) { showTrailer(box, a.trailer); return; }
+    anilist('query ($id: Int, $type: MediaType) { Media(id: $id, type: $type) { trailer { id site } } }', { id: a.id, type: a.type })
+      .then(function (d) {
+        a.trailer = d.data.Media.trailer || null;
+        if ($('tr-box') === box) { showTrailer(box, a.trailer); }
+      })
+      .catch(function () {});
+  }).observe($('modal-body'), { childList: true, subtree: true });
 
   // ---------- Passwords (needs the sign in system from index.html) ----------
   var A = window.AWN;
