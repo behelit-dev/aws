@@ -124,6 +124,201 @@
     });
   }
 
+  // ---------- Phone layout, logo, footer pages, install ----------
+  var style2 = document.createElement('style');
+  style2.textContent = [
+    '.logo { display: flex; align-items: center; gap: 8px; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }',
+    '.logo-text { background: linear-gradient(90deg, #ff4d5e, #e11d2e); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 900; letter-spacing: 2px; }',
+    '.logo-mark { width: 30px; height: 30px; flex-shrink: 0; }',
+    '#menu-btn { display: none; background: #1f1f1f; border: 1px solid #333; border-radius: 4px; padding: 6px 8px; cursor: pointer; align-items: center; }',
+    'header form.searchbox { position: relative; }',
+    '#sug-box { display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60; background: #141414; border: 1px solid #333; border-radius: 8px; overflow: hidden; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); }',
+    '.sug { display: flex; align-items: center; gap: 12px; padding: 8px 12px; cursor: pointer; }',
+    '.sug:hover { background: #1f1f1f; }',
+    '.sug img { width: 36px; height: 52px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }',
+    '.sug b { display: block; font-size: 14px; }',
+    '.sug small { color: #8a8a8a; }',
+    '.sug-all { color: #ff6b78; font-weight: 600; justify-content: center; border-top: 1px solid #2a2a2a; }',
+    'footer { line-height: 1.8; }',
+    '.foot-links { margin-bottom: 6px; }',
+    '.foot-links a { margin: 0 10px; cursor: pointer; color: #b5b5b5; white-space: nowrap; }',
+    '.foot-links a:hover { color: #ff4d5e; }',
+    '.legal p { line-height: 1.6; color: #ddd; margin: 0 0 12px; }',
+    '.legal ul { padding-left: 20px; }',
+    '.legal li { list-style: disc; margin-bottom: 8px; color: #ddd; line-height: 1.5; }',
+    '@media (max-width: 760px) {',
+    '  header { padding: 10px 14px; gap: 10px; }',
+    '  #menu-btn { display: inline-flex; order: 0; }',
+    '  .logo { order: 1; }',
+    '  #random-btn { order: 2; margin-left: auto; }',
+    '  #profile-corner { order: 3; }',
+    '  header form.searchbox { order: 4; flex: 1 1 100%; min-width: 100%; max-width: none; margin-left: 0; }',
+    '  nav { order: 5; display: none; width: 100%; flex-direction: column; gap: 2px; }',
+    '  nav.open { display: flex; }',
+    '  nav a { padding: 12px 14px; font-size: 14px; }',
+    '  .wrap { padding: 12px; }',
+    '  h2 { font-size: 17px; }',
+    '  .grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }',
+    '  .poster p { font-size: 11px; padding: 22px 8px 8px; }',
+    '  .home { gap: 18px; }',
+    '  .card { padding: 14px; }',
+    '  #modal { padding: 12px 8px; }',
+    '  .modal-card { padding: 16px; }',
+    '  .d-cover { width: 110px; }',
+    '  .detail { gap: 14px; }',
+    '  .browse-controls select, .browse-controls input { flex: 1 1 130px; }',
+    '  .sch-time { min-width: 56px; font-size: 14px; }',
+    '  .mailbar .who { flex: 1 1 100%; }',
+    '  input, select, textarea { font-size: 16px !important; }',
+    '}'
+  ].join('\n');
+  document.head.appendChild(style2);
+
+  // Logo with a small mark
+  var logo = document.querySelector('header .logo');
+  if (logo) {
+    logo.innerHTML = '<svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#e11d2e"/><text x="32" y="47" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="42" fill="#fff">A</text></svg><span class="logo-text">AWN</span>';
+  }
+
+  // Menu button for small screens
+  var header = document.querySelector('header');
+  var menuBtn = document.createElement('button');
+  menuBtn.id = 'menu-btn';
+  menuBtn.type = 'button';
+  menuBtn.setAttribute('aria-label', 'Menu');
+  menuBtn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+  header.insertBefore(menuBtn, header.firstChild);
+  menuBtn.onclick = function () { nav.classList.toggle('open'); };
+  nav.addEventListener('click', function () { nav.classList.remove('open'); });
+
+  // Search suggestions under the top search bar
+  if (topForm) {
+    var sInput = topForm.q;
+    var sBox = document.createElement('div');
+    sBox.id = 'sug-box';
+    topForm.appendChild(sBox);
+    var sTimer = null;
+    var sSeq = 0;
+    sInput.setAttribute('autocomplete', 'off');
+
+    function closeSug() { sBox.style.display = 'none'; sBox.innerHTML = ''; }
+
+    sInput.addEventListener('input', function () {
+      clearTimeout(sTimer);
+      var q = sInput.value.trim();
+      if (q.length < 2) { sSeq++; closeSug(); return; }
+      sTimer = setTimeout(function () {
+        var my = ++sSeq;
+        anilist('query ($q: String) { Page(page: 1, perPage: 6) { media(search: $q, type: ANIME, sort: SEARCH_MATCH, isAdult: false) { ' + fields + ' } } }', { q: q })
+          .then(function (d) {
+            if (my !== sSeq) { return; }
+            var list = d.data.Page.media;
+            if (!list.length) { closeSug(); return; }
+            sBox.innerHTML = list.map(function (a) {
+              mediaById[mkey(a)] = a;
+              var meta = [a.format ? a.format.replace(/_/g, ' ') : '', a.seasonYear || ''].filter(Boolean).join(' - ');
+              return '<div class="sug opendetail" data-id="' + mkey(a) + '"><img src="' + esc(a.coverImage.large) + '" alt=""><div><b>' + esc(a.title.english || a.title.romaji) + '</b><small>' + esc(meta) + '</small></div></div>';
+            }).join('') + '<div class="sug sug-all" id="sug-all">See all results for "' + esc(q) + '"</div>';
+            sBox.style.display = 'block';
+            $('sug-all').onclick = function () { closeSug(); topForm.dispatchEvent(new Event('submit', { cancelable: true })); };
+          })
+          .catch(function () {});
+      }, 250);
+    });
+    sInput.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSug(); } });
+    topForm.addEventListener('submit', function () { sSeq++; closeSug(); });
+    sBox.addEventListener('click', function (e) { if (e.target.closest('.sug')) { sBox.style.display = 'none'; } });
+    document.addEventListener('click', function (e) { if (!e.target.closest('header form.searchbox')) { sBox.style.display = 'none'; } });
+  }
+
+  // Footer with About, Privacy, Terms, Contact, Credits and Install
+  var OWNER_HANDLE = ''; // put your AWN mail name here, like 'lg', so Contact shows it
+
+  var PAGES = {
+    about: {
+      title: 'About AWN',
+      html: '<p>AWN (Anime World News) is a free, independent anime portal. It brings together anime news from several sources, a catalog of anime and manga, a weekly airing schedule, reviews, personal lists and a small internal mail system.</p><p>It is a hobby project made by one person, and it is still growing.</p>'
+    },
+    privacy: {
+      title: 'Privacy',
+      html: '<p>This is a plain-language summary of how AWN handles information.</p>' +
+        '<p><b>If you only browse:</b> AWN does not ask who you are and has no ads or tracking scripts of its own.</p>' +
+        '<p><b>If you create an account:</b> we store your email, your AWN name, an optional display name, bio and picture, your reviews, your watchlist, and the messages you send and receive on AWN Mail. Your password is handled by our sign-in provider, Supabase, which stores it in scrambled form. We cannot read it.</p>' +
+        '<p><b>What is public:</b> your AWN name, display name, bio, picture and reviews can be seen by other visitors. Messages are visible to the sender and the recipient only, but the site owner can technically access the database, so do not send secrets or sensitive information.</p>' +
+        '<p><b>Other services:</b> your browser talks directly to AniList (anime data and posters), news sites through rss2json, Google Programmable Search (web search), YouTube or Dailymotion (only when you press Watch trailer), Supabase (accounts and data) and GitHub Pages (hosting). They can see your IP address and have their own privacy policies.</p>' +
+        '<p><b>On your device:</b> your browser keeps your sign-in session and the last AniList username you typed.</p>' +
+        '<p><b>Deleting your data:</b> contact the owner to delete your account and everything linked to it.</p>'
+    },
+    terms: {
+      title: 'Terms of use',
+      html: '<p>By using AWN you agree to these simple rules.</p>' +
+        '<p>Be respectful. Do not post spam, hate, harassment, illegal content or private information about other people in reviews, profiles or mail.</p>' +
+        '<p>You are responsible for what you post. Reviews are personal opinions.</p>' +
+        '<p>The owner may remove content or accounts that break these rules.</p>' +
+        '<p>News, anime details, schedules and trailers come from third parties and can be wrong or out of date. Links lead to outside sites that AWN does not control. Anime, images, trailers and news belong to their respective owners.</p>' +
+        '<p>AWN is provided as is, with no guarantees, and may change or stop at any time.</p>'
+    },
+    contact: {
+      title: 'Contact',
+      html: function () {
+        return OWNER_HANDLE
+          ? '<p>The best way to reach the site owner is AWN Mail. Sign in, press Compose, and send a message to <b>' + esc(OWNER_HANDLE) + '@awn</b>.</p><p>Use it for questions, bug reports, content removal requests, or to delete your account.</p>'
+          : '<p>You can reach the site owner on GitHub: <a href="https://github.com/behelit-dev" target="_blank" rel="noopener" style="color:#ff4d5e">github.com/behelit-dev</a>. Open an issue on the AWN project there for questions, bug reports, content removal requests, or to delete your account.</p>';
+      }
+    },
+    credits: {
+      title: 'Credits',
+      html: '<p>AWN is an independent fan project. It is not affiliated with or endorsed by any of the services below.</p><ul>' +
+        '<li>Anime and manga data, posters and schedules: AniList</li>' +
+        '<li>News: Anime News Network, MyAnimeList and Anime Corner. Headlines and short summaries link back to the original articles.</li>' +
+        '<li>Trailers: videos hosted by YouTube and Dailymotion, owned by their publishers</li>' +
+        '<li>Accounts and database: Supabase</li>' +
+        '<li>Hosting: GitHub Pages</li>' +
+        '<li>Web search: Google Programmable Search</li>' +
+        '<li>News feed conversion: rss2json</li></ul>'
+    }
+  };
+
+  function openInfo(title, html) {
+    $('modal-body').innerHTML = '<h2>' + esc(title) + '</h2><div class="legal">' + html + '</div>';
+    $('modal').classList.add('open');
+  }
+
+  var foot = document.querySelector('footer');
+  if (foot) {
+    foot.innerHTML =
+      '<div class="foot-links">' +
+      '<a data-page="about">About</a><a data-page="privacy">Privacy</a><a data-page="terms">Terms</a>' +
+      '<a data-page="contact">Contact</a><a data-page="credits">Credits</a><a id="install-link">Install app</a></div>' +
+      '<div>AWN - Anime World News. An independent fan project, not affiliated with the sites listed in Credits.</div>';
+    foot.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-page]');
+      if (!a) { return; }
+      var p = PAGES[a.getAttribute('data-page')];
+      openInfo(p.title, typeof p.html === 'function' ? p.html() : p.html);
+    });
+  }
+
+  // Install as an app
+  var deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; });
+  var installLink = $('install-link');
+  if (installLink) {
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) { installLink.style.display = 'none'; }
+    installLink.onclick = function () {
+      if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; return; }
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      openInfo('Install AWN', ios
+        ? '<p>Tap the Share button in Safari, then choose <b>Add to Home Screen</b>.</p>'
+        : '<p>Open your browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p><p>If you do not see it, the app may already be installed, or your browser may not support installing.</p>');
+    };
+  }
+
+  if ('serviceWorker' in navigator) {
+    var regSw = function () { navigator.serviceWorker.register('sw.js').catch(function () {}); };
+    if (document.readyState === 'complete') { regSw(); } else { window.addEventListener('load', regSw); }
+  }
+
   // ---------- Trailers in the detail window ----------
   function embedUrl(t) {
     if (!t || !t.id) { return ''; }
