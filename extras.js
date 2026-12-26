@@ -3,6 +3,17 @@
 (function () {
   function $(id) { return document.getElementById(id); }
 
+  // Find AWN users by name (needs the sign in system from index.html)
+  function findPeople(q, n) {
+    var A2 = window.AWN;
+    var clean = String(q).toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (!A2 || !clean) { return Promise.resolve([]); }
+    return Promise.resolve(
+      A2.sb.from('profiles').select('id, handle, display_name, avatar_url')
+        .or('handle.ilike.*' + clean + '*,display_name.ilike.*' + clean + '*').limit(n || 3)
+    ).then(function (r) { return r.data || []; }, function () { return []; });
+  }
+
   // ---------- styles ----------
   var style = document.createElement('style');
   style.textContent = [
@@ -44,6 +55,7 @@
     '<select id="b-genre"><option value="">Any genre</option></select>' +
     '<button class="btn small" id="b-go" type="button">Search</button>' +
     '</div>' +
+    '<div id="b-people"></div>' +
     '<p class="hint" id="b-info"></p>' +
     '<div class="grid" id="b-grid"></div>' +
     '<div style="text-align:center;margin:22px 0"><button class="btn" id="b-more" type="button" style="display:none">Load more</button></div>' +
@@ -68,6 +80,18 @@
     if (year) { vars.start = year + '%'; }
     if (genre) { vars.genre = genre; }
     $('b-web').href = 'search.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+    if (reset) {
+      var pb = $('b-people');
+      pb.innerHTML = '';
+      if (q) {
+        findPeople(q, 8).then(function (ppl) {
+          if (!ppl.length || $('b-q').value.trim() !== q) { return; }
+          pb.innerHTML = '<div class="hint" style="margin:6px 0">People</div><div class="ppl">' + ppl.map(function (p) {
+            return '<a class="chip-user" data-uid="' + esc(p.id) + '">' + esc(p.display_name || p.handle) + '</a>';
+          }).join('') + '</div>';
+        });
+      }
+    }
     var info = $('b-info');
     var more = $('b-more');
     info.textContent = 'Loading...';
@@ -93,6 +117,10 @@
   }
 
   $('b-go').onclick = function () { run(true); };
+  $('b-people').addEventListener('click', function (e) {
+    var c = e.target.closest('.chip-user');
+    if (c && window.AWN && window.AWN.openUser) { window.AWN.openUser(c.getAttribute('data-uid')); }
+  });
   $('b-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { run(true); } });
   ['b-type', 'b-sort', 'b-year', 'b-genre'].forEach(function (id) {
     $(id).addEventListener('change', function () { run(true); });
@@ -168,6 +196,10 @@
     '.sug b { display: block; font-size: 14px; }',
     '.sug small { color: #8a8a8a; }',
     '.sug-all { color: #ff6b78; font-weight: 600; justify-content: center; border-top: 1px solid #2a2a2a; }',
+    '.sug.person img { height: 36px; border-radius: 50%; }',
+    '.ppl { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }',
+    '.chip-user { padding: 6px 14px; border: 1px solid #333; border-radius: 20px; background: #141414; color: #ddd; cursor: pointer; font-size: 14px; }',
+    '.chip-user:hover { border-color: #e11d2e; color: #fff; }',
     'footer { line-height: 1.8; }',
     '.foot-links { margin-bottom: 6px; }',
     '.foot-links a { margin: 0 10px; cursor: pointer; color: #b5b5b5; white-space: nowrap; }',
@@ -238,12 +270,19 @@
       if (q.length < 2) { sSeq++; closeSug(); return; }
       sTimer = setTimeout(function () {
         var my = ++sSeq;
-        anilist('query ($q: String) { Page(page: 1, perPage: 6) { media(search: $q, type: ANIME, sort: SEARCH_MATCH, isAdult: false) { ' + fields + ' } } }', { q: q })
-          .then(function (d) {
+        Promise.all([anilist('query ($q: String) { Page(page: 1, perPage: 6) { media(search: $q, type: ANIME, sort: SEARCH_MATCH, isAdult: false) { ' + fields + ' } } }', { q: q }), findPeople(q, 3)])
+          .then(function (res) {
             if (my !== sSeq) { return; }
+            var d = res[0];
+            var ppl = res[1];
             var list = d.data.Page.media;
-            if (!list.length) { closeSug(); return; }
-            sBox.innerHTML = list.map(function (a) {
+            if (!list.length && !ppl.length) { closeSug(); return; }
+            var peopleHtml = ppl.map(function (p) {
+              var nm = p.display_name || p.handle;
+              var pic = p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : '<span class="av av-letter" style="width:36px;height:36px;font-size:16px;flex-shrink:0">' + esc(nm.charAt(0).toUpperCase()) + '</span>';
+              return '<div class="sug person" data-uid="' + esc(p.id) + '">' + pic + '<div><b>' + esc(nm) + '</b><small>' + esc(p.handle) + '@awn - person</small></div></div>';
+            }).join('');
+            sBox.innerHTML = peopleHtml + list.map(function (a) {
               mediaById[mkey(a)] = a;
               var meta = [a.format ? a.format.replace(/_/g, ' ') : '', a.seasonYear || ''].filter(Boolean).join(' - ');
               return '<div class="sug opendetail" data-id="' + mkey(a) + '"><img src="' + esc(a.coverImage.large) + '" alt=""><div><b>' + esc(a.title.english || a.title.romaji) + '</b><small>' + esc(meta) + '</small></div></div>';
@@ -256,7 +295,11 @@
     });
     sInput.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSug(); } });
     topForm.addEventListener('submit', function () { sSeq++; closeSug(); });
-    sBox.addEventListener('click', function (e) { if (e.target.closest('.sug')) { sBox.style.display = 'none'; } });
+    sBox.addEventListener('click', function (e) {
+      var person = e.target.closest('.sug[data-uid]');
+      if (person && window.AWN && window.AWN.openUser) { window.AWN.openUser(person.getAttribute('data-uid')); }
+      if (e.target.closest('.sug')) { sBox.style.display = 'none'; }
+    });
     document.addEventListener('click', function (e) { if (!e.target.closest('header form.searchbox')) { sBox.style.display = 'none'; } });
   }
 
@@ -461,6 +504,67 @@
       };
     }
   }).observe($('modal-body'), { childList: true, subtree: true });
+
+  // ---------- Sign in with Google or GitHub, and connect them to your account ----------
+  var BACK = window.location.origin + window.location.pathname;
+
+  // Add Google and GitHub buttons under the sign in and sign up forms
+  new MutationObserver(function () {
+    var go = $('m-go');
+    if (go && !$('m-oauth')) {
+      var box = document.createElement('div');
+      box.id = 'm-oauth';
+      box.style.marginTop = '14px';
+      box.innerHTML =
+        '<p class="hint">Or continue with</p>' +
+        '<button class="btn ghost small" type="button" data-p="google">Google</button> ' +
+        '<button class="btn ghost small" type="button" data-p="github">GitHub</button><div id="oauth-note"></div>';
+      go.parentNode.appendChild(box);
+      box.onclick = function (e) {
+        var b = e.target.closest('button[data-p]');
+        if (!b) { return; }
+        A.sb.auth.signInWithOAuth({ provider: b.getAttribute('data-p'), options: { redirectTo: BACK } }).then(function (r) {
+          if (r.error) { A.say('oauth-note', r.error.message, false); }
+        });
+      };
+    }
+  }).observe(A.mailBox, { childList: true, subtree: true });
+
+  // Connected sign-in methods inside the profile window
+  new MutationObserver(function () {
+    var note = $('pf-note');
+    if (!note || !$('pf-save') || $('pf-ident')) { return; }
+    var holder = document.createElement('div');
+    holder.id = 'pf-ident';
+    holder.innerHTML = '<label class="lbl">Connected sign-in methods</label><p class="hint">Loading...</p>';
+    note.parentNode.insertBefore(holder, note);
+    A.sb.auth.getUserIdentities().then(function (r) {
+      var have = {};
+      ((r.data && r.data.identities) || []).forEach(function (i) { have[i.provider] = true; });
+      var names = { google: 'Google', github: 'GitHub' };
+      holder.innerHTML = '<label class="lbl">Connected sign-in methods</label>' +
+        ['google', 'github'].map(function (p) {
+          return '<div class="pick-row"><span style="flex:1">' + names[p] + '</span>' +
+            (have[p] ? '<span class="hint">Connected</span>' : '<button class="btn ghost small" type="button" data-link="' + p + '">Connect</button>') + '</div>';
+        }).join('') + '<div id="ident-note"></div>';
+      holder.querySelectorAll('button[data-link]').forEach(function (b) {
+        b.onclick = function () {
+          A.sb.auth.linkIdentity({ provider: b.getAttribute('data-link'), options: { redirectTo: BACK } }).then(function (res) {
+            if (res.error) { A.say('ident-note', res.error.message, false); }
+          });
+        };
+      });
+    });
+  }).observe($('modal-body'), { childList: true, subtree: true });
+
+  // Someone who just signed in with Google or GitHub still needs an AWN name
+  A.sb.auth.getSession().then(function (r) {
+    var s = r.data.session;
+    if (!s) { return; }
+    A.sb.from('profiles').select('id').eq('id', s.user.id).maybeSingle().then(function (p) {
+      if (!p.error && !p.data) { show('mail'); A.startMail(); }
+    });
+  });
 
   // When someone opens a reset link from their email
   function onRecovery() { show('mail'); showNewPassword(); }
