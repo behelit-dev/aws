@@ -124,6 +124,35 @@
     });
   }
 
+  // ---------- Links from find.html: ?q=title&type=MANGA or ?open=123 ----------
+  (function () {
+    var qs = new URLSearchParams(window.location.search);
+    var q = (qs.get('q') || '').trim();
+    var open = Number(qs.get('open'));
+    if (q) {
+      show('browse');
+      $('b-q').value = q;
+      if (qs.get('type') === 'MANGA') { $('b-type').value = 'MANGA'; }
+      loaded = true;
+      run(true);
+    }
+    if (open) {
+      anilist('query ($id: Int, $type: MediaType) { Media(id: $id, type: $type) { ' + fields + ' } }', { id: Math.abs(open), type: open < 0 ? 'MANGA' : 'ANIME' })
+        .then(function (d) {
+          var a = d.data.Media;
+          mediaById[mkey(a)] = a;
+          var t = document.createElement('div');
+          t.className = 'opendetail';
+          t.setAttribute('data-id', mkey(a));
+          t.style.display = 'none';
+          document.body.appendChild(t);
+          t.click();
+          document.body.removeChild(t);
+        })
+        .catch(function () {});
+    }
+  })();
+
   // ---------- Phone layout, logo, footer pages, install ----------
   var style2 = document.createElement('style');
   style2.textContent = [
