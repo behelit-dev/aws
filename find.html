@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWN Search - find any anime</title>
+  <meta name="description" content="Search anime, manga and the web.">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: #0b0b0b; color: #f2f2f2; background-image: radial-gradient(ellipse at 50% -10%, rgba(225, 29, 46, 0.25), transparent 55%); }
+    a { color: inherit; text-decoration: none; }
+    .top { display: flex; justify-content: flex-end; gap: 20px; padding: 16px 24px; font-size: 13px; }
+    .top a { color: #b5b5b5; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 700; }
+    .top a:hover { color: #ff4d5e; }
+    main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 18px 70px; margin-top: -30px; }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+    .brand svg { width: 64px; height: 64px; flex-shrink: 0; }
+    .brand b { font-size: 56px; font-weight: 900; letter-spacing: 4px; background: linear-gradient(90deg, #ff4d5e, #e11d2e); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1; }
+    .brand em { font-style: normal; font-size: 16px; letter-spacing: 6px; color: #8a8a8a; text-transform: uppercase; align-self: flex-end; padding-bottom: 6px; }
+    form { position: relative; width: 100%; max-width: 700px; }
+    .bar { display: flex; align-items: center; background: #141414; border: 2px solid #333; border-radius: 40px; padding: 4px 6px 4px 24px; transition: border-color 0.2s, box-shadow 0.2s; }
+    .bar:focus-within { border-color: #e11d2e; box-shadow: 0 0 0 4px rgba(225, 29, 46, 0.18); }
+    .bar input { flex: 1; min-width: 0; height: 58px; border: none; outline: none; background: transparent; color: #f2f2f2; font-size: 20px; font-family: inherit; }
+    .bar input::placeholder { color: #777; }
+    .bar button { height: 48px; padding: 0 28px; border: none; border-radius: 30px; background: #e11d2e; color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; }
+    .bar button:hover { background: #ff2a3f; }
+    #sug { display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 20; background: #141414; border: 1px solid #333; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7); }
+    .row { display: flex; align-items: center; gap: 14px; padding: 9px 16px; cursor: pointer; }
+    .row:hover, .row.on { background: #1f1f1f; }
+    .row img { width: 40px; height: 56px; object-fit: cover; border-radius: 4px; flex-shrink: 0; background: #000; }
+    .row b { display: block; font-size: 15px; }
+    .row small { color: #8a8a8a; }
+    .row.all { justify-content: center; color: #ff6b78; font-weight: 700; border-top: 1px solid #2a2a2a; padding: 13px 16px; }
+    .modes { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
+    .modes button { padding: 8px 22px; border: 1px solid #333; border-radius: 20px; background: #141414; color: #bbb; font-weight: 700; cursor: pointer; text-transform: uppercase; font-size: 13px; letter-spacing: 0.5px; }
+    .modes button.on { background: #e11d2e; border-color: #e11d2e; color: #fff; }
+    .trend { margin-top: 42px; text-align: center; max-width: 700px; }
+    .trend .label { color: #8a8a8a; text-transform: uppercase; letter-spacing: 1px; font-size: 12px; margin-bottom: 12px; }
+    .chip { display: inline-block; margin: 4px; padding: 7px 14px; border: 1px solid #2a2a2a; border-radius: 20px; background: #141414; color: #ddd; font-size: 14px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+    .chip:hover { border-color: #e11d2e; color: #fff; }
+    footer { text-align: center; color: #777; font-size: 12px; padding: 18px; }
+    @media (max-width: 600px) {
+      .brand b { font-size: 40px; }
+      .brand svg { width: 48px; height: 48px; }
+      .brand em { display: none; }
+      .bar input { height: 52px; font-size: 18px; }
+      .bar button { padding: 0 20px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="top">
+    <a id="l-news" href="index.html">News</a>
+    <a id="l-browse" href="index.html">Anime</a>
+  </nav>
+
+  <main>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#e11d2e"/><text x="32" y="47" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="42" fill="#fff">A</text></svg>
+      <b>AWN</b><em>Search</em>
+    </div>
+
+    <form id="f" autocomplete="off">
+      <div class="bar">
+        <input id="q" type="text" placeholder="Search anime..." aria-label="Search">
+        <button type="submit">Search</button>
+      </div>
+      <div id="sug"></div>
+    </form>
+
+    <div class="modes" id="modes">
+      <button type="button" data-mode="ANIME" class="on">Anime</button>
+      <button type="button" data-mode="MANGA">Manga</button>
+      <button type="button" data-mode="WEB">Web</button>
+    </div>
+
+    <div class="trend" id="trend" style="display:none">
+      <div class="label">Trending now</div>
+      <div id="chips"></div>
+    </div>
+  </main>
+
+  <footer>AWN - Anime World News. An independent fan project. Anime data from AniList.</footer>
+
+  <script>
+    // If this page lives on its own subdomain, put the main site's full address here,
+    // for example 'https://yourname.com/'. Keep it empty while both are in the same folder.
+    var MAIN = '';
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function anilist(query, vars) {
+      return fetch('https://graphql.anilist.co', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ query: query, variables: vars || {} })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j.errors) { throw new Error(j.errors[0].message); }
+        return j;
+      });
+    }
+    function key(a) { return a.type === 'MANGA' ? -a.id : a.id; }
+    function title(a) { return a.title.english || a.title.romaji; }
+
+    $('l-news').href = MAIN + 'index.html';
+    $('l-browse').href = MAIN + 'index.html?q=a';
+
+    var mode = 'ANIME';
+    var input = $('q');
+    var box = $('sug');
+    var rows = [];
+    var active = -1;
+    var seq = 0;
+    var timer = null;
+
+    function closeSug() { box.style.display = 'none'; box.innerHTML = ''; rows = []; active = -1; }
+    function mark() { rows.forEach(function (r, i) { r.classList.toggle('on', i === active); }); }
+
+    function ask() {
+      var q = input.value.trim();
+      if (mode === 'WEB' || q.length < 2) { seq++; closeSug(); return; }
+      var my = ++seq;
+      anilist('query ($q: String, $type: MediaType) { Page(page: 1, perPage: 6) { media(search: $q, type: $type, sort: SEARCH_MATCH, isAdult: false) { id type title { romaji english } coverImage { medium } format seasonYear } } }', { q: q, type: mode })
+        .then(function (d) {
+          if (my !== seq) { return; }
+          var list = d.data.Page.media;
+          if (!list.length) { closeSug(); return; }
+          box.innerHTML = list.map(function (a) {
+            var meta = [a.format ? a.format.replace(/_/g, ' ') : '', a.seasonYear || ''].filter(Boolean).join(' - ');
+            return '<a class="row" href="' + MAIN + 'index.html?open=' + key(a) + '"><img src="' + esc(a.coverImage.medium) + '" alt=""><span><b>' + esc(title(a)) + '</b><small>' + esc(meta) + '</small></span></a>';
+          }).join('') + '<a class="row all" href="' + MAIN + 'index.html?q=' + encodeURIComponent(q) + (mode === 'MANGA' ? '&type=MANGA' : '') + '">See all results for "' + esc(q) + '"</a>';
+          rows = Array.prototype.slice.call(box.querySelectorAll('.row'));
+          active = -1;
+          box.style.display = 'block';
+        })
+        .catch(function () {});
+    }
+
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(ask, 250); });
+    input.addEventListener('keydown', function (e) {
+      if (!rows.length) { return; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(rows.length - 1, active + 1); mark(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(-1, active - 1); mark(); }
+      else if (e.key === 'Escape') { closeSug(); }
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('form')) { closeSug(); } });
+
+    $('f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (active >= 0 && rows[active]) { window.location.href = rows[active].href; return; }
+      var q = input.value.trim();
+      if (!q) { input.focus(); return; }
+      var enc = encodeURIComponent(q);
+      if (mode === 'WEB') { window.location.href = MAIN + 'search.html?q=' + enc; }
+      else { window.location.href = MAIN + 'index.html?q=' + enc + (mode === 'MANGA' ? '&type=MANGA' : ''); }
+    });
+
+    $('modes').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-mode]');
+      if (!b) { return; }
+      mode = b.getAttribute('data-mode');
+      Array.prototype.forEach.call($('modes').children, function (x) { x.classList.toggle('on', x === b); });
+      input.placeholder = mode === 'WEB' ? 'Search the web...' : mode === 'MANGA' ? 'Search manga...' : 'Search anime...';
+      closeSug();
+      if (input.value.trim().length >= 2) { ask(); }
+      input.focus();
+    });
+
+    // Trending chips
+    anilist('query { Page(page: 1, perPage: 8) { media(type: ANIME, sort: TRENDING_DESC, isAdult: false) { id type title { romaji english } } } }')
+      .then(function (d) {
+        $('chips').innerHTML = d.data.Page.media.map(function (a) {
+          return '<a class="chip" href="' + MAIN + 'index.html?open=' + key(a) + '">' + esc(title(a)) + '</a>';
+        }).join('');
+        $('trend').style.display = 'block';
+      })
+      .catch(function () {});
+
+    if (!('ontouchstart' in window)) { input.focus(); }
+  </script>
+</body>
+</html>
