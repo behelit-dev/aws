@@ -133,6 +133,12 @@
   link.setAttribute('data-view', 'browse');
   link.textContent = 'Browse';
   nav.insertBefore(link, nav.children[1] || null);
+
+  // Search link: opens the big search page
+  var bigSearch = document.createElement('a');
+  bigSearch.href = 'find.html';
+  bigSearch.textContent = 'Search';
+  nav.insertBefore(bigSearch, link);
   link.addEventListener('click', function () {
     show('browse');
     if (!loaded) { loaded = true; run(true); }
@@ -360,7 +366,7 @@
   if (foot) {
     foot.innerHTML =
       '<div class="foot-links">' +
-      '<a data-page="about">About</a><a data-page="privacy">Privacy</a><a data-page="terms">Terms</a>' +
+      '<a href="find.html">Search page</a><a data-page="about">About</a><a data-page="privacy">Privacy</a><a data-page="terms">Terms</a>' +
       '<a data-page="contact">Contact</a><a data-page="credits">Credits</a><a id="install-link">Install app</a></div>' +
       '<div>AWN - Anime World News. An independent fan project, not affiliated with the sites listed in Credits.</div>';
     foot.addEventListener('click', function (e) {
