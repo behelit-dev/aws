@@ -32,6 +32,7 @@
     .row:hover, .row.on { background: #1f1f1f; }
     .row img { width: 40px; height: 56px; object-fit: cover; border-radius: 4px; flex-shrink: 0; background: #000; }
     .row b { display: block; font-size: 15px; }
+    .pav { width: 40px; height: 40px; border-radius: 50%; background: #e11d2e; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
     .row small { color: #8a8a8a; }
     .row.all { justify-content: center; color: #ff6b78; font-weight: 700; border-top: 1px solid #2a2a2a; padding: 13px 16px; }
     .modes { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
@@ -75,6 +76,7 @@
       <button type="button" data-mode="ANIME" class="on">Anime</button>
       <button type="button" data-mode="MANGA">Manga</button>
       <button type="button" data-mode="WEB">Web</button>
+      <button type="button" data-mode="PEOPLE">People</button>
     </div>
 
     <div class="trend" id="trend" style="display:none">
@@ -110,6 +112,16 @@
     $('l-news').href = MAIN + 'index.html';
     $('l-browse').href = MAIN + 'index.html?q=a';
 
+    var SB_URL = 'https://pmwvfllabtfvgotyeftz.supabase.co';
+    var SB_KEY = 'sb_publishable_lbU1yWiUNVpQzuSSUiiPng_2LKJte0S';
+    function people(q) {
+      var clean = q.toLowerCase().replace(/[^a-z0-9_]/g, '');
+      if (!clean) { return Promise.resolve([]); }
+      return fetch(SB_URL + '/rest/v1/profiles?select=id,handle,display_name,avatar_url&or=(handle.ilike.*' + clean + '*,display_name.ilike.*' + clean + '*)&limit=8', { headers: { apikey: SB_KEY } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { return Array.isArray(j) ? j : []; });
+    }
+
     var mode = 'ANIME';
     var input = $('q');
     var box = $('sug');
@@ -125,6 +137,21 @@
       var q = input.value.trim();
       if (mode === 'WEB' || q.length < 2) { seq++; closeSug(); return; }
       var my = ++seq;
+      if (mode === 'PEOPLE') {
+        people(q).then(function (list) {
+          if (my !== seq) { return; }
+          if (!list.length) { closeSug(); return; }
+          box.innerHTML = list.map(function (p) {
+            var nm = p.display_name || p.handle;
+            var pic = p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="" style="border-radius:50%;width:40px;height:40px">' : '<span class="pav">' + esc(nm.charAt(0).toUpperCase()) + '</span>';
+            return '<a class="row" href="' + MAIN + 'index.html?user=' + encodeURIComponent(p.id) + '">' + pic + '<span><b>' + esc(nm) + '</b><small>' + esc(p.handle) + '@awn</small></span></a>';
+          }).join('');
+          rows = Array.prototype.slice.call(box.querySelectorAll('.row'));
+          active = -1;
+          box.style.display = 'block';
+        }).catch(function () {});
+        return;
+      }
       anilist('query ($q: String, $type: MediaType) { Page(page: 1, perPage: 6) { media(search: $q, type: $type, sort: SEARCH_MATCH, isAdult: false) { id type title { romaji english } coverImage { medium } format seasonYear } } }', { q: q, type: mode })
         .then(function (d) {
           if (my !== seq) { return; }
@@ -156,6 +183,7 @@
       var q = input.value.trim();
       if (!q) { input.focus(); return; }
       var enc = encodeURIComponent(q);
+      if (mode === 'PEOPLE') { window.location.href = rows[0] ? rows[0].href : MAIN + 'index.html?q=' + enc; return; }
       if (mode === 'WEB') { window.location.href = MAIN + 'search.html?q=' + enc; }
       else { window.location.href = MAIN + 'index.html?q=' + enc + (mode === 'MANGA' ? '&type=MANGA' : ''); }
     });
@@ -165,7 +193,7 @@
       if (!b) { return; }
       mode = b.getAttribute('data-mode');
       Array.prototype.forEach.call($('modes').children, function (x) { x.classList.toggle('on', x === b); });
-      input.placeholder = mode === 'WEB' ? 'Search the web...' : mode === 'MANGA' ? 'Search manga...' : 'Search anime...';
+      input.placeholder = mode === 'WEB' ? 'Search the web...' : mode === 'PEOPLE' ? 'Find people by AWN name...' : mode === 'MANGA' ? 'Search manga...' : 'Search anime...';
       closeSug();
       if (input.value.trim().length >= 2) { ask(); }
       input.focus();
