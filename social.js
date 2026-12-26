@@ -703,4 +703,9 @@
   }, 8000);
 
   getMe().then(function () { if (me) { refreshChats().catch(function () {}); pollRequests(); } }).catch(function () {});
+
+  // Lets the search bars and links open someone's profile
+  A.openUser = openUser;
+  var userParam = new URLSearchParams(window.location.search).get('user');
+  if (userParam) { openUser(userParam); }
 })();
