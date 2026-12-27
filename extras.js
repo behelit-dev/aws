@@ -258,6 +258,67 @@
   menuBtn.onclick = function () { nav.classList.toggle('open'); };
   nav.addEventListener('click', function () { nav.classList.remove('open'); });
 
+  // Light and dark mode
+  var style3 = document.createElement('style');
+  style3.textContent = [
+    '@media (max-width: 760px) { #theme-btn { order: 2; } }',
+    'html[data-theme="light"] body { background: #f4f4f5; color: #1a1a1a; }',
+    'html[data-theme="light"] header { background: rgba(255, 255, 255, 0.95); }',
+    'html[data-theme="light"] nav a { color: #555; }',
+    'html[data-theme="light"] nav a:hover { background: #eaeaec; color: #111; }',
+    'html[data-theme="light"] nav a.active { color: #fff; }',
+    'html[data-theme="light"] #menu-btn { background: #fff; border-color: #ccc; }',
+    'html[data-theme="light"] #menu-btn svg path { stroke: #111; }',
+    'html[data-theme="light"] .searchbox input { background: #fff; border-color: #ccc; color: #111; }',
+    'html[data-theme="light"] .searchbox input::placeholder { color: #888; }',
+    'html[data-theme="light"] h2, html[data-theme="light"] .reader h3, html[data-theme="light"] .rv-head, html[data-theme="light"] .newscard h3 { color: #111; }',
+    'html[data-theme="light"] .note, html[data-theme="light"] .hint, html[data-theme="light"] .news small, html[data-theme="light"] .mail-row small, html[data-theme="light"] .n-meta, html[data-theme="light"] .rv-top small, html[data-theme="light"] .sch-row small, html[data-theme="light"] .d-meta, html[data-theme="light"] footer, html[data-theme="light"] .fr-row small, html[data-theme="light"] .sug small, html[data-theme="light"] .mail-row .snip, html[data-theme="light"] .mailbar .who { color: #666; }',
+    'html[data-theme="light"] .card, html[data-theme="light"] .newscard, html[data-theme="light"] .sch-row, html[data-theme="light"] .modal-card { background: #fff; border-color: #e0e0e3; color: #1a1a1a; }',
+    'html[data-theme="light"] .poster { background: #e8e8ea; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }',
+    'html[data-theme="light"] .news li, html[data-theme="light"] .mail-row, html[data-theme="light"] .rv-item, html[data-theme="light"] .up-rv, html[data-theme="light"] .fr-row { border-color: #e6e6e8; }',
+    'html[data-theme="light"] .rank b { background: #ececee; color: #333; }',
+    'html[data-theme="light"] .btn.ghost, html[data-theme="light"] .mailtabs button { background: #e9e9ec; color: #222; }',
+    'html[data-theme="light"] .mailtabs button.on { background: #e11d2e; color: #fff; }',
+    'html[data-theme="light"] .authbox input, html[data-theme="light"] .compose input, html[data-theme="light"] .compose textarea, html[data-theme="light"] .modal-card input[type=text], html[data-theme="light"] .modal-card input[type=password], html[data-theme="light"] .modal-card textarea, html[data-theme="light"] .modal-card select, html[data-theme="light"] .browse-controls input, html[data-theme="light"] .browse-controls select, html[data-theme="light"] .ct-compose input, html[data-theme="light"] .sc-pad input[type=text] { background: #fff; border-color: #ccc; color: #111; }',
+    'html[data-theme="light"] .mail-row:hover, html[data-theme="light"] .chat-row:hover, html[data-theme="light"] .chat-row.on, html[data-theme="light"] .sug:hover { background: #f0f0f2; }',
+    'html[data-theme="light"] #sug-box { background: #fff; border-color: #ccc; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15); }',
+    'html[data-theme="light"] .sug-all { border-top-color: #e0e0e3; }',
+    'html[data-theme="light"] .pc-btn { background: #fff; border-color: #ccc; color: #111; }',
+    'html[data-theme="light"] .static, html[data-theme="light"] .rv-form, html[data-theme="light"] .wl-box, html[data-theme="light"] #share-panel { background: #f0f0f2; color: #222; }',
+    'html[data-theme="light"] .modal-x { color: #555; }',
+    'html[data-theme="light"] .lbl { color: #444; }',
+    'html[data-theme="light"] .d-desc, html[data-theme="light"] .up-bio, html[data-theme="light"] .legal p, html[data-theme="light"] .legal li, html[data-theme="light"] .rv-body, html[data-theme="light"] .newscard p { color: #333; }',
+    'html[data-theme="light"] .d-genres span, html[data-theme="light"] .n-tags span { background: #f6e3e5; color: #b3121f; }',
+    'html[data-theme="light"] .chip-user { background: #fff; border-color: #ccc; color: #333; }',
+    'html[data-theme="light"] .cm { background: #ececef; color: #1a1a1a; }',
+    'html[data-theme="light"] .cm.mine { background: #e11d2e; color: #fff; }',
+    'html[data-theme="light"] .ct-head, html[data-theme="light"] .ct-compose { border-color: #e0e0e3; }',
+    'html[data-theme="light"] #modal { background: rgba(20, 20, 25, 0.55); }',
+    'html[data-theme="light"] .foot-links a { color: #555; }'
+  ].join('\n');
+  document.head.appendChild(style3);
+
+  var htmlEl = document.documentElement;
+  var themeBtn = document.createElement('button');
+  themeBtn.id = 'theme-btn';
+  themeBtn.type = 'button';
+  themeBtn.className = 'btn ghost small';
+  function paintTheme() {
+    var light = htmlEl.getAttribute('data-theme') === 'light';
+    themeBtn.textContent = light ? 'Dark' : 'Light';
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) { tc.setAttribute('content', light ? '#ffffff' : '#e11d2e'); }
+  }
+  themeBtn.onclick = function () {
+    var light = htmlEl.getAttribute('data-theme') === 'light';
+    if (light) { htmlEl.removeAttribute('data-theme'); } else { htmlEl.setAttribute('data-theme', 'light'); }
+    try { localStorage.setItem('awn_theme', light ? 'dark' : 'light'); } catch (e) {}
+    paintTheme();
+  };
+  var pcorner = $('profile-corner');
+  if (pcorner) { pcorner.parentNode.insertBefore(themeBtn, pcorner); } else { header.appendChild(themeBtn); }
+  paintTheme();
+
   // Search suggestions under the top search bar
   if (topForm) {
     var sInput = topForm.q;
@@ -434,6 +495,32 @@
       .then(function (d) {
         a.trailer = d.data.Media.trailer || null;
         if ($('tr-box') === box) { showTrailer(box, a.trailer); }
+      })
+      .catch(function () {});
+  }).observe($('modal-body'), { childList: true, subtree: true });
+
+  // ---------- Where to watch: official streaming links ----------
+  new MutationObserver(function () {
+    var info = document.querySelector('#modal-body .d-info');
+    if (!info || $('ww-box')) { return; }
+    var a = mediaById[window.AWN_KEY];
+    if (!a) { return; }
+    var box = document.createElement('div');
+    box.id = 'ww-box';
+    box.style.marginTop = '12px';
+    info.appendChild(box);
+    function draw(links) {
+      var list = (links || []).filter(function (l) { return l.type === 'STREAMING' && /^https:[/][/]/.test(l.url); });
+      if (!list.length) { return; }
+      box.innerHTML = '<div class="hint" style="margin-bottom:6px">Where to watch (official)</div>' + list.map(function (l) {
+        return '<a class="btn ghost small" style="margin:0 6px 6px 0" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.site) + '</a>';
+      }).join('');
+    }
+    if (a.externalLinks !== undefined) { draw(a.externalLinks); return; }
+    anilist('query ($id: Int, $type: MediaType) { Media(id: $id, type: $type) { externalLinks { site url type } } }', { id: a.id, type: a.type })
+      .then(function (d) {
+        a.externalLinks = d.data.Media.externalLinks || [];
+        if ($('ww-box') === box) { draw(a.externalLinks); }
       })
       .catch(function () {});
   }).observe($('modal-body'), { childList: true, subtree: true });
