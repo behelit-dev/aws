@@ -386,14 +386,14 @@
         '<p><b>What is public:</b> your AWN name, display name, bio, picture and reviews can be seen by other visitors. Messages are visible to the sender and the recipient only, but the site owner can technically access the database, so do not send secrets or sensitive information.</p>' +
         '<p><b>Other services:</b> your browser talks directly to AniList (anime data and posters), news sites through rss2json, Google Programmable Search (web search), YouTube or Dailymotion (only when you press Watch trailer), Supabase (accounts and data) and GitHub Pages (hosting). They can see your IP address and have their own privacy policies.</p>' +
         '<p><b>On your device:</b> your browser keeps your sign-in session and the last AniList username you typed.</p>' +
-        '<p><b>Deleting your data:</b> contact the owner to delete your account and everything linked to it.</p>'
+        '<p><b>Deleting your data:</b> you can delete your account yourself at any time. Click your name at the top right, scroll down in your profile, and press Delete my account. It permanently removes your account and everything linked to it, including your profile, reviews, lists, friends, chats and mail. It cannot be undone.</p>'
     },
     terms: {
       title: 'Terms of use',
       html: '<p>By using AWN you agree to these simple rules.</p>' +
         '<p>Be respectful. Do not post spam, hate, harassment, illegal content or private information about other people in reviews, profiles or mail.</p>' +
         '<p>You are responsible for what you post. Reviews are personal opinions.</p>' +
-        '<p>The owner may remove content or accounts that break these rules.</p>' +
+        '<p>The owner may remove content or accounts that break these rules. You can delete your own account at any time from your profile.</p>' +
         '<p>News, anime details, schedules and trailers come from third parties and can be wrong or out of date. Links lead to outside sites that AWN does not control. Anime, images, trailers and news belong to their respective owners.</p>' +
         '<p>AWN is provided as is, with no guarantees, and may change or stop at any time.</p>'
     },
@@ -401,8 +401,8 @@
       title: 'Contact',
       html: function () {
         return OWNER_HANDLE
-          ? '<p>The best way to reach the site owner is AWN Mail. Sign in, press Compose, and send a message to <b>' + esc(OWNER_HANDLE) + '@awn</b>.</p><p>Use it for questions, bug reports, content removal requests, or to delete your account.</p>'
-          : '<p>You can reach the site owner on GitHub: <a href="https://github.com/behelit-dev" target="_blank" rel="noopener" style="color:#ff4d5e">github.com/behelit-dev</a>. Open an issue on the AWN project there for questions, bug reports, content removal requests, or to delete your account.</p>';
+          ? '<p>The best way to reach the site owner is AWN Mail. Sign in, press Compose, and send a message to <b>' + esc(OWNER_HANDLE) + '@awn</b>.</p><p>Use it for questions, bug reports and content removal requests.</p>'
+          : '<p>You can reach the site owner on GitHub: <a href="https://github.com/behelit-dev" target="_blank" rel="noopener" style="color:#ff4d5e">github.com/behelit-dev</a>. Open an issue on the AWN project there for questions, bug reports and content removal requests.</p>';
       }
     },
     credits: {
@@ -658,6 +658,55 @@
       if (!p.error && !p.data) { show('mail'); A.startMail(); }
     });
   });
+
+  // ---------- Delete account (inside the profile window) ----------
+  new MutationObserver(function () {
+    var out = $('pf-out');
+    if (!out || !$('pf-save') || $('pf-danger')) { return; }
+    var holder = document.createElement('div');
+    holder.id = 'pf-danger';
+    holder.style.cssText = 'margin-top:22px;padding-top:14px;border-top:1px solid #444';
+    holder.innerHTML =
+      '<label class="lbl" style="color:#ff6b78">Delete account</label>' +
+      '<p class="hint">Permanently deletes your account, reviews, lists, friends, chats and mail. This cannot be undone.</p>' +
+      '<button class="btn ghost small" id="pf-del1" type="button">Delete my account</button>';
+    out.parentNode.appendChild(holder);
+    $('pf-del1').onclick = function () {
+      holder.innerHTML =
+        '<label class="lbl" style="color:#ff6b78">Are you sure?</label>' +
+        '<p class="hint">Type DELETE to confirm. Everything linked to your account will be removed for good.</p>' +
+        '<input type="text" id="pf-del-text" placeholder="DELETE" autocomplete="off">' +
+        '<div id="del-note"></div>' +
+        '<button class="btn small" id="pf-del2" type="button" style="background:#b3121f">Yes, delete everything</button> ' +
+        '<button class="btn ghost small" id="pf-del3" type="button">Cancel</button>';
+      $('pf-del3').onclick = function () { holder.remove(); };
+      $('pf-del2').onclick = function () {
+        if ($('pf-del-text').value.trim() !== 'DELETE') { A.say('del-note', 'Type DELETE in capital letters first.', false); return; }
+        A.say('del-note', 'Deleting...', true);
+        $('pf-del2').disabled = true;
+        A.sb.auth.getSession().then(function (r) {
+          var s = r.data.session;
+          if (!s) { throw new Error('You are signed out. Sign in and try again.'); }
+          var uid = s.user.id;
+          return A.sb.storage.from('avatars').list(uid).then(function (l) {
+            var paths = (l.data || []).map(function (f) { return uid + '/' + f.name; });
+            return paths.length ? A.sb.storage.from('avatars').remove(paths) : null;
+          }).catch(function () {});
+        }).then(function () {
+          return Promise.resolve(A.sb.rpc('delete_my_account'));
+        }).then(function (r) {
+          if (r.error) { throw r.error; }
+          return A.sb.auth.signOut({ scope: 'local' }).catch(function () {});
+        }).then(function () {
+          holder.innerHTML = '<p>Your account was deleted. Goodbye, and thanks for being here.</p>';
+          setTimeout(function () { window.location.href = window.location.pathname; }, 1800);
+        }).catch(function (e) {
+          $('pf-del2').disabled = false;
+          A.say('del-note', e.message || String(e), false);
+        });
+      };
+    };
+  }).observe($('modal-body'), { childList: true, subtree: true });
 
   // When someone opens a reset link from their email
   function onRecovery() { show('mail'); showNewPassword(); }
