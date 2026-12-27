@@ -6,6 +6,7 @@
   <title>AWN Search - find any anime</title>
   <meta name="description" content="Search anime, manga and the web.">
   <meta name="theme-color" content="#0b0b0b">
+  <script>try { if (localStorage.getItem('awn_theme') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); } } catch (e) {}</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
@@ -43,6 +44,15 @@
     .chip { display: inline-block; margin: 4px; padding: 7px 14px; border: 1px solid #2a2a2a; border-radius: 20px; background: #141414; color: #ddd; font-size: 14px; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
     .chip:hover { border-color: #e11d2e; color: #fff; }
     footer { text-align: center; color: #777; font-size: 12px; padding: 18px; }
+    html[data-theme="light"] body { background: #f4f4f5; color: #1a1a1a; background-image: radial-gradient(ellipse at 50% -10%, rgba(225, 29, 46, 0.12), transparent 55%); }
+    html[data-theme="light"] .top a { color: #555; }
+    html[data-theme="light"] .bar, html[data-theme="light"] #sug, html[data-theme="light"] .chip, html[data-theme="light"] .modes button { background: #fff; border-color: #ccc; }
+    html[data-theme="light"] .bar input { color: #111; }
+    html[data-theme="light"] .modes button { color: #444; }
+    html[data-theme="light"] .modes button.on { background: #e11d2e; border-color: #e11d2e; color: #fff; }
+    html[data-theme="light"] .row:hover, html[data-theme="light"] .row.on { background: #f0f0f2; }
+    html[data-theme="light"] .chip { color: #333; }
+    html[data-theme="light"] .brand em, html[data-theme="light"] .trend .label, html[data-theme="light"] footer, html[data-theme="light"] .row small { color: #777; }
     @media (max-width: 600px) {
       .brand b { font-size: 40px; }
       .brand svg { width: 48px; height: 48px; }
