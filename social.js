@@ -702,6 +702,378 @@
     }).catch(function () {});
   }, 8000);
 
+  // =====================================================================
+  // CHAT UPGRADE (Steps 15 and 16): pictures in chats, clear / archive / delete,
+  // group pictures, photos, videos, voice messages and GIFs.
+  // These versions replace the older functions of the same name above
+  // (when a function appears twice, the last one is the one that runs).
+  // =====================================================================
+  var GIPHY_KEY = 'A5CKsOEBkBHq38QGls3r1ZoRE9Bw4a1j'; // paste your free GIPHY key between the quotes to turn on the GIF button
+  var MEDIA = 'chat-media';
+  var MIME = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3' };
+  var showArchived = false;
+  var urlCache = {};
+  var rec = null;
+  var recChunks = [];
+
+  var st2 = document.createElement('style');
+  st2.textContent = [
+    '.cm-row { display: flex; align-items: flex-end; gap: 8px; align-self: flex-start; max-width: 92%; }',
+    '.cm-row.mine { flex-direction: row-reverse; align-self: flex-end; }',
+    '.cm-row .cm { max-width: none; min-width: 0; }',
+    '.cm-img, .cm-vid { display: block; max-width: 260px; width: 100%; max-height: 320px; object-fit: contain; border-radius: 10px; background: #000; cursor: pointer; }',
+    '.cm-aud { width: 240px; max-width: 100%; }',
+    '.ct-menu { gap: 8px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid #2a2a2a; }',
+    '.ct-compose { align-items: center; }',
+    '.ct-compose .btn { flex-shrink: 0; padding: 8px 10px; font-size: 13px; }',
+    '.gif-panel { border-top: 1px solid #2a2a2a; padding: 10px 12px; max-height: 280px; overflow-y: auto; }',
+    '.gif-panel input { width: 100%; padding: 9px 12px; margin-bottom: 8px; border: 2px solid #333; border-radius: 4px; background: #0f0f0f; color: #f2f2f2; font-family: inherit; outline: none; }',
+    '.gif-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }',
+    '.gif-grid img { width: 100%; height: 92px; object-fit: cover; border-radius: 6px; cursor: pointer; background: #1b1b1b; }',
+    '.chat-actions { flex-wrap: wrap; }',
+    '.ct-head .av { flex-shrink: 0; }',
+    '#ct-mic.rec { background: #e11d2e; color: #fff; }',
+    'html[data-theme="light"] .ct-menu, html[data-theme="light"] .gif-panel { border-color: #e0e0e3; }',
+    'html[data-theme="light"] .gif-panel input { background: #fff; border-color: #ccc; color: #111; }'
+  ].join('\n');
+  document.head.appendChild(st2);
+
+  function safeGif(u) {
+    try {
+      var x = new URL(u);
+      return x.protocol === 'https:' && /(^|[.])giphy[.]com$/.test(x.hostname) ? u : '';
+    } catch (e) { return ''; }
+  }
+
+  // Private files need a temporary link to be shown
+  function getUrl(path) {
+    var c = urlCache[path];
+    if (c && c.exp > Date.now() + 60000) { return Promise.resolve(c.url); }
+    return sb.storage.from(MEDIA).createSignedUrl(path, 3600).then(function (r) {
+      if (r.error || !r.data) { throw r.error || new Error('No link'); }
+      urlCache[path] = { url: r.data.signedUrl, exp: Date.now() + 3600000 };
+      return r.data.signedUrl;
+    });
+  }
+
+  function hydrate() {
+    var box = $('ct-msgs');
+    if (!box) { return; }
+    var stick = box.scrollHeight - box.scrollTop - box.clientHeight < 240;
+    box.querySelectorAll('[data-path]:not([data-done])').forEach(function (el) {
+      el.setAttribute('data-done', '1');
+      var fix = function () { if (stick) { box.scrollTop = box.scrollHeight; } };
+      el.addEventListener('load', fix);
+      el.addEventListener('loadedmetadata', fix);
+      getUrl(el.getAttribute('data-path')).then(function (u) { el.src = u; }).catch(function () { el.alt = 'Could not load'; });
+    });
+  }
+
+  function refreshChats() {
+    return P(sb.rpc('my_chats')).then(function (r) {
+      if (r.error) { throw r.error; }
+      convs = r.data || [];
+      unreadTotal = convs.reduce(function (s, c) { return s + (c.archived ? 0 : Number(c.unread || 0)); }, 0);
+      renderBadge();
+      return loadProfiles(convs.map(function (c) { return c.other_id; }));
+    });
+  }
+
+  function convTitle(c) { return c.kind === 'group' ? (c.title || 'Group') : nameOf(cache[c.other_id]); }
+
+  function convPic(c, size) {
+    if (c.kind === 'group') {
+      if (c.avatar_url) { return '<img class="av" style="width:' + size + 'px;height:' + size + 'px" src="' + esc(c.avatar_url) + '" alt="">'; }
+      return '<span class="av av-letter" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.45) + 'px">' + esc(convTitle(c).charAt(0).toUpperCase()) + '</span>';
+    }
+    return av(cache[c.other_id], size);
+  }
+
+  function drawList() {
+    var box = $('chat-list');
+    if (!box) { return; }
+    var archivedCount = convs.filter(function (c) { return c.archived; }).length;
+    var shown = convs.filter(function (c) { return !!c.archived === showArchived; });
+    var html = '<div class="chat-actions"><button class="btn small" id="cl-new">New chat</button><button class="btn ghost small" id="cl-group">New group</button>' +
+      '<button class="btn ghost small" id="cl-arch">' + (showArchived ? 'Back to chats' : 'Archived (' + archivedCount + ')') + '</button></div>';
+    if (!shown.length) { html += '<p class="hint sc-pad">' + (showArchived ? 'No archived chats.' : 'No chats yet. Add a friend, then press New chat.') + '</p>'; }
+    shown.forEach(function (c) {
+      var open = cur && cur.id === c.id;
+      html += '<div class="chat-row' + (open ? ' on' : '') + '" data-id="' + esc(c.id) + '">' + convPic(c, 40) +
+        '<div class="cr-main"><b>' + esc(convTitle(c)) + '</b><small>' + esc(c.last_preview || 'No messages yet') + '</small></div>' +
+        (Number(c.unread) && !open ? '<span class="unread-dot">' + esc(c.unread) + '</span>' : '') + '</div>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('.chat-row').forEach(function (row) {
+      row.onclick = function () { openConv(row.getAttribute('data-id')); };
+    });
+    $('cl-new').onclick = newChatPicker;
+    $('cl-group').onclick = newGroupForm;
+    $('cl-arch').onclick = function () { showArchived = !showArchived; drawList(); };
+  }
+
+  function openConv(id) {
+    var c = convs.filter(function (x) { return x.id === id; })[0];
+    var layout = $('chat-layout');
+    if (!c || !layout) { return; }
+    layout.classList.add('in-thread');
+    seen = {};
+    lastId = 0;
+    cur = { id: id, kind: c.kind, title: c.title, members: [], cleared: c.cleared_at || null, archived: !!c.archived, owner: !!c.is_owner };
+    drawList();
+    sb.from('conversation_members').select('user_id').eq('conversation_id', id).then(function (mr) {
+      cur.members = (mr.data || []).map(function (m) { return m.user_id; });
+      return loadProfiles(cur.members);
+    }).then(function () {
+      var q = sb.from('chat_messages').select('*').eq('conversation_id', id);
+      if (cur.cleared) { q = q.gt('created_at', cur.cleared); }
+      return q.order('id', { ascending: false }).limit(60);
+    }).then(function (r) {
+      if (r.error) { throw r.error; }
+      var msgs = (r.data || []).reverse();
+      return loadProfiles(msgs.map(function (m) { return m.sender_id; })).then(function () { return msgs; });
+    }).then(function (msgs) {
+      if (!cur || cur.id !== id) { return; }
+      var title;
+      var sub;
+      if (c.kind === 'group') {
+        title = c.title || 'Group';
+        sub = cur.members.map(function (m) { return nameOf(cache[m]); }).join(', ');
+      } else {
+        var op = cache[c.other_id];
+        title = nameOf(op);
+        sub = (op ? op.handle : '') + '@awn';
+      }
+      $('chat-thread').innerHTML =
+        '<div class="ct-head"><button class="linkbtn" id="ct-back">Back</button>' + convPic(c, 36) +
+        '<div class="ct-title" id="ct-title">' + esc(title) + '<small>' + esc(sub) + '</small></div>' +
+        '<button class="btn ghost small" id="ct-opt">Options</button></div>' +
+        '<div class="ct-menu" id="ct-menu" style="display:none"></div>' +
+        '<div class="ct-msgs" id="ct-msgs"></div>' +
+        '<div id="gif-slot"></div>' +
+        '<div class="ct-compose">' +
+        '<button class="btn ghost small" id="ct-attach" type="button" title="Photo or video">+</button>' +
+        '<button class="btn ghost small" id="ct-gif" type="button">GIF</button>' +
+        '<button class="btn ghost small" id="ct-mic" type="button">Mic</button>' +
+        '<input id="ct-input" type="text" maxlength="2000" placeholder="Message..." autocomplete="off">' +
+        '<button class="btn small" id="ct-send">Send</button></div>' +
+        '<input type="file" id="ct-file" accept="image/*,video/*" hidden>' +
+        '<input type="file" id="ct-gpic" accept="image/png,image/jpeg,image/webp" hidden>';
+      msgs.forEach(addMsg);
+      hydrate();
+      $('ct-back').onclick = backToList;
+      if (c.kind === 'direct') { $('ct-title').onclick = function () { openUser(c.other_id); }; }
+      $('ct-opt').onclick = chatMenu;
+      $('ct-send').onclick = sendText;
+      $('ct-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') { sendText(); } });
+      $('ct-attach').onclick = function () { $('ct-file').click(); };
+      $('ct-file').onchange = function () { var f = this.files[0]; this.value = ''; if (f) { sendFile(f); } };
+      $('ct-gpic').onchange = function () { var f = this.files[0]; this.value = ''; if (f) { setGroupPicture(f); } };
+      $('ct-gif').onclick = toggleGif;
+      $('ct-mic').onclick = toggleMic;
+      $('ct-msgs').addEventListener('click', function (e) {
+        var card = e.target.closest('.chat-anime');
+        if (card) { openAnime(Number(card.getAttribute('data-key'))); return; }
+        var img = e.target.closest('img.cm-img');
+        if (img && img.src) { window.open(img.src, '_blank'); }
+      });
+      markRead(id).then(refreshChats).then(drawList).catch(function () {});
+    }).catch(fail);
+  }
+
+  function chatMenu() {
+    var m = $('ct-menu');
+    if (m.style.display !== 'none') { m.style.display = 'none'; return; }
+    m.innerHTML =
+      '<button class="btn ghost small" data-a="clear">Clear chat</button>' +
+      '<button class="btn ghost small" data-a="archive">' + (cur.archived ? 'Unarchive' : 'Archive') + '</button>' +
+      '<button class="btn ghost small" data-a="delete">' + (cur.kind === 'group' ? 'Leave group' : 'Delete chat') + '</button>' +
+      (cur.kind === 'group' && cur.owner ? '<button class="btn ghost small" data-a="gpic">Group picture</button>' : '');
+    m.style.display = 'flex';
+    m.onclick = function (e) {
+      var b = e.target.closest('button[data-a]');
+      if (b) { chatAction(b.getAttribute('data-a')); }
+    };
+  }
+
+  function chatAction(a) {
+    var id = cur.id;
+    if (a === 'gpic') { $('ct-gpic').click(); return; }
+    if (a === 'clear') {
+      if (!window.confirm('Clear this chat for you? Other people keep their copy.')) { return; }
+      P(sb.from('conversation_members').update({ cleared_at: new Date().toISOString() }).eq('conversation_id', id).eq('user_id', me.id)).then(function (r) {
+        if (r.error) { fail(r.error); return; }
+        refreshChats().then(function () { openConv(id); }).catch(fail);
+      });
+    } else if (a === 'archive') {
+      P(sb.from('conversation_members').update({ archived: !cur.archived }).eq('conversation_id', id).eq('user_id', me.id)).then(function (r) {
+        if (r.error) { fail(r.error); return; }
+        refreshChats().then(function () { backToList(); }).catch(fail);
+      });
+    } else if (a === 'delete') {
+      if (!window.confirm(cur.kind === 'group' ? 'Leave this group?' : 'Delete this chat from your list? The other person keeps their copy.')) { return; }
+      P(sb.rpc('delete_chat', { conv: id })).then(function (r) {
+        if (r.error) { fail(r.error); return; }
+        cur = null;
+        refreshChats().then(function () { backToList(); }).catch(fail);
+      });
+    }
+  }
+
+  function setGroupPicture(file) {
+    if (!file || !cur) { return; }
+    var types = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+    if (!types[file.type]) { fail({ message: 'Use a PNG, JPG or WebP picture.' }); return; }
+    if (file.size > 2 * 1024 * 1024) { fail({ message: 'Picture must be under 2 MB.' }); return; }
+    var id = cur.id;
+    var path = me.id + '/group-' + id + '-' + Date.now() + '.' + types[file.type];
+    sb.storage.from('avatars').upload(path, file, { contentType: file.type }).then(function (r) {
+      if (r.error) { throw r.error; }
+      var url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+      return P(sb.rpc('set_group_picture', { conv: id, url: url }));
+    }).then(function (r) {
+      if (r.error) { throw r.error; }
+      return refreshChats();
+    }).then(function () { openConv(id); }).catch(fail);
+  }
+
+  function addMsg(m) {
+    if (seen[m.id]) { return; }
+    seen[m.id] = true;
+    if (m.id > lastId) { lastId = m.id; }
+    var box = $('ct-msgs');
+    if (!box) { return; }
+    var mine = m.sender_id === me.id;
+    var isGroup = cur && cur.kind === 'group';
+    var inner;
+    if (m.kind === 'anime') {
+      var cover = safeCover(m.cover_url);
+      inner = '<div class="chat-anime" data-key="' + esc(m.media_id) + '">' + (cover ? '<img src="' + esc(cover) + '" alt="">' : '') +
+        '<div><b>' + esc(m.media_title) + '</b><small>' + esc(m.media_info || '') + '</small><span>Tap to open</span></div></div>';
+    } else if (m.kind === 'image') {
+      inner = '<img class="cm-img" data-path="' + esc(m.media_path) + '" alt="Photo">';
+    } else if (m.kind === 'video') {
+      inner = '<video class="cm-vid" data-path="' + esc(m.media_path) + '" controls preload="metadata" playsinline></video>';
+    } else if (m.kind === 'audio') {
+      inner = '<audio class="cm-aud" data-path="' + esc(m.media_path) + '" controls preload="none"></audio>';
+    } else if (m.kind === 'gif') {
+      var g = safeGif(m.gif_url);
+      inner = g ? '<img class="cm-img" src="' + esc(g) + '" alt="GIF"><div class="cm-time">via GIPHY</div>' : '<div class="cm-text">GIF unavailable</div>';
+    } else {
+      inner = '<div class="cm-text">' + esc(m.body) + '</div>';
+    }
+    var t = new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    var near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    box.insertAdjacentHTML('beforeend',
+      '<div class="cm-row ' + (mine ? 'mine' : 'theirs') + '">' + av(cache[m.sender_id], 28) +
+      '<div class="cm ' + (mine ? 'mine' : 'theirs') + '">' +
+      (!mine && isGroup ? '<div class="cm-name">' + esc(nameOf(cache[m.sender_id])) + '</div>' : '') +
+      inner + '<div class="cm-time">' + esc(t) + '</div></div></div>');
+    hydrate();
+    if (near || mine) { box.scrollTop = box.scrollHeight; }
+  }
+
+  // Photos, videos and voice messages
+  function sendFile(file, convId) {
+    var id = convId || (cur && cur.id);
+    if (!id || !file) { return; }
+    var type = String(file.type).split(';')[0];
+    var ext = MIME[type];
+    if (!ext) { fail({ message: 'That file type is not supported. Use JPG, PNG, WebP, GIF, MP4, WebM or MOV.' }); return; }
+    var kind = type.indexOf('image/') === 0 ? 'image' : type.indexOf('video/') === 0 ? 'video' : 'audio';
+    var limit = kind === 'video' ? 25 : kind === 'audio' ? 10 : 8;
+    if (file.size > limit * 1024 * 1024) { fail({ message: 'That file is too big. The limit for this type is ' + limit + ' MB.' }); return; }
+    var inp = $('ct-input');
+    if (inp) { inp.placeholder = 'Uploading...'; }
+    var path = me.id + '/' + id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+    sb.storage.from(MEDIA).upload(path, file, { contentType: type }).then(function (r) {
+      if (r.error) { throw r.error; }
+      return sb.from('chat_messages').insert({ conversation_id: id, sender_id: me.id, kind: kind, media_path: path, body: '' }).select().single();
+    }).then(function (r) {
+      if (r.error) { throw r.error; }
+      if (cur && cur.id === id) { addMsg(r.data); }
+      refreshChats().then(drawList).catch(function () {});
+    }).catch(fail).then(function () {
+      var i2 = $('ct-input');
+      if (i2) { i2.placeholder = 'Message...'; }
+    });
+  }
+
+  function toggleMic() {
+    var btn = $('ct-mic');
+    if (rec) { rec.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { fail({ message: 'Voice messages are not supported in this browser.' }); return; }
+    var convId = cur.id;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var mime = '';
+      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) { mime = 'audio/webm;codecs=opus'; }
+      else if (MediaRecorder.isTypeSupported('audio/mp4')) { mime = 'audio/mp4'; }
+      rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      recChunks = [];
+      var stopTimer = setTimeout(function () { if (rec) { rec.stop(); } }, 180000);
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) { recChunks.push(e.data); } };
+      rec.onstop = function () {
+        clearTimeout(stopTimer);
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        var type = String(rec.mimeType || mime || 'audio/webm').split(';')[0];
+        var blob = new Blob(recChunks, { type: type });
+        rec = null;
+        var b = $('ct-mic');
+        if (b) { b.textContent = 'Mic'; b.classList.remove('rec'); }
+        if (blob.size < 1500) { return; }
+        sendFile(new File([blob], 'voice', { type: type }), convId);
+      };
+      rec.start();
+      btn.textContent = 'Stop';
+      btn.classList.add('rec');
+    }).catch(function () { fail({ message: 'Microphone access was not allowed.' }); });
+  }
+
+  // GIFs from GIPHY
+  function sendGif(u) {
+    if (!cur) { return; }
+    var id = cur.id;
+    sb.from('chat_messages').insert({ conversation_id: id, sender_id: me.id, kind: 'gif', gif_url: u, body: '' }).select().single().then(function (r) {
+      if (r.error) { fail(r.error); return; }
+      if (cur && cur.id === id) { addMsg(r.data); }
+      refreshChats().then(drawList).catch(function () {});
+    });
+  }
+
+  function toggleGif() {
+    var slot = $('gif-slot');
+    if (slot.innerHTML) { slot.innerHTML = ''; return; }
+    if (!GIPHY_KEY) {
+      slot.innerHTML = '<div class="gif-panel"><p class="hint">GIFs need a free GIPHY key. Paste it into the GIPHY_KEY line in social.js (Step 16 explains how). You can already send GIF files with the + button.</p></div>';
+      return;
+    }
+    slot.innerHTML = '<div class="gif-panel"><input type="text" id="gif-q" placeholder="Search GIFs..." autocomplete="off"><div class="gif-grid" id="gif-grid">Loading...</div><div class="hint" style="margin-top:6px">Powered by GIPHY</div></div>';
+    var timer = null;
+    function load(q) {
+      var url = 'https://api.giphy.com/v1/gifs/' + (q ? 'search' : 'trending') + '?api_key=' + encodeURIComponent(GIPHY_KEY) + '&limit=24&rating=pg-13' + (q ? '&q=' + encodeURIComponent(q) : '');
+      fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+        var items = (j.data || []).filter(function (g) { return g.images && g.images.fixed_height_small && g.images.fixed_height; });
+        $('gif-grid').innerHTML = items.length ? items.map(function (g) {
+          return '<img src="' + esc(g.images.fixed_height_small.url) + '" data-full="' + esc(g.images.fixed_height.url) + '" alt="' + esc(g.title || 'GIF') + '">';
+        }).join('') : 'No GIFs found.';
+      }).catch(function () { var gr = $('gif-grid'); if (gr) { gr.textContent = 'Could not load GIFs.'; } });
+    }
+    load('');
+    $('gif-q').addEventListener('input', function () {
+      var q = this.value.trim();
+      clearTimeout(timer);
+      timer = setTimeout(function () { load(q); }, 350);
+    });
+    $('gif-grid').addEventListener('click', function (e) {
+      var img = e.target.closest('img[data-full]');
+      if (!img) { return; }
+      var u = safeGif(img.getAttribute('data-full'));
+      if (!u) { return; }
+      sendGif(u);
+      slot.innerHTML = '';
+    });
+  }
+
   getMe().then(function () { if (me) { refreshChats().catch(function () {}); pollRequests(); } }).catch(function () {});
 
   // Lets the search bars and links open someone's profile
