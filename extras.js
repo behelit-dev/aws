@@ -385,6 +385,8 @@
         '<p><b>If you create an account:</b> we store your email, your AWN name, an optional display name, bio and picture, your reviews, your watchlist, and the messages you send and receive on AWN Mail. Your password is handled by our sign-in provider, Supabase, which stores it in scrambled form. We cannot read it.</p>' +
         '<p><b>What is public:</b> your AWN name, display name, bio, picture and reviews can be seen by other visitors. Messages are visible to the sender and the recipient only, but the site owner can technically access the database, so do not send secrets or sensitive information.</p>' +
         '<p><b>Other services:</b> your browser talks directly to AniList (anime data and posters), news sites through rss2json, Google Programmable Search (web search), YouTube or Dailymotion (only when you press Watch trailer), Supabase (accounts and data) and GitHub Pages (hosting). They can see your IP address and have their own privacy policies.</p>' +
+        '<p><b>Photos, videos, voice messages and GIFs:</b> files you send in chats are stored privately and can be opened only by the people in that chat. The GIF picker loads GIFs from GIPHY, which can see your IP address and your search words.</p>' +
+        '<p><b>AI assistant:</b> when you ask the assistant a question, your question and the recent conversation are sent to Google Gemini to produce an answer. Google may use free-tier prompts to improve its products, so please do not type personal details. AWN counts how many questions you ask each day but does not keep the text.</p>' +
         '<p><b>On your device:</b> your browser keeps your sign-in session and the last AniList username you typed.</p>' +
         '<p><b>Deleting your data:</b> you can delete your account yourself at any time. Click your name at the top right, scroll down in your profile, and press Delete my account. It permanently removes your account and everything linked to it, including your profile, reviews, lists, friends, chats and mail. It cannot be undone.</p>'
     },
@@ -413,6 +415,8 @@
         '<li>Trailers: videos hosted by YouTube and Dailymotion, owned by their publishers</li>' +
         '<li>Accounts and database: Supabase</li>' +
         '<li>Hosting: GitHub Pages</li>' +
+        '<li>AI assistant: Google Gemini</li>' +
+        '<li>GIFs: GIPHY</li>' +
         '<li>Web search: Google Programmable Search</li>' +
         '<li>News feed conversion: rss2json</li></ul>'
     }
@@ -659,6 +663,19 @@
     });
   });
 
+  // Removes the files this person sent in chats (photos, videos, voice messages)
+  function wipeChatMedia(uid) {
+    var store = A.sb.storage.from('chat-media');
+    return store.list(uid).then(function (l) {
+      return Promise.all((l.data || []).map(function (f) {
+        return store.list(uid + '/' + f.name).then(function (r) {
+          var paths = (r.data || []).map(function (x) { return uid + '/' + f.name + '/' + x.name; });
+          return paths.length ? store.remove(paths) : null;
+        });
+      }));
+    }).catch(function () {});
+  }
+
   // ---------- Delete account (inside the profile window) ----------
   new MutationObserver(function () {
     var out = $('pf-out');
@@ -691,7 +708,7 @@
           return A.sb.storage.from('avatars').list(uid).then(function (l) {
             var paths = (l.data || []).map(function (f) { return uid + '/' + f.name; });
             return paths.length ? A.sb.storage.from('avatars').remove(paths) : null;
-          }).catch(function () {});
+          }).catch(function () {}).then(function () { return wipeChatMedia(uid); });
         }).then(function () {
           return Promise.resolve(A.sb.rpc('delete_my_account'));
         }).then(function (r) {
