@@ -3,6 +3,15 @@
 (function () {
   function $(id) { return document.getElementById(id); }
 
+  // Site name: brand.js holds the name and renames the text on the page
+  (function () {
+    ['brand.js', 'awards.js'].forEach(function (f) {
+      var s = document.createElement('script');
+      s.src = f;
+      document.body.appendChild(s);
+    });
+  })();
+
   // Find AWN users by name (needs the sign in system from index.html)
   function findPeople(q, n) {
     var A2 = window.AWN;
@@ -343,13 +352,14 @@
             var d = res[0];
             var ppl = res[1];
             var list = d.data.Page.media;
-            if (!list.length && !ppl.length) { closeSug(); return; }
+            // the Ask the AI row is always shown, even when nothing matches
             var peopleHtml = ppl.map(function (p) {
               var nm = p.display_name || p.handle;
               var pic = p.avatar_url ? '<img src="' + esc(p.avatar_url) + '" alt="">' : '<span class="av av-letter" style="width:36px;height:36px;font-size:16px;flex-shrink:0">' + esc(nm.charAt(0).toUpperCase()) + '</span>';
               return '<div class="sug person" data-uid="' + esc(p.id) + '">' + pic + '<div><b>' + esc(nm) + '</b><small>' + esc(p.handle) + '@awn - person</small></div></div>';
             }).join('');
-            sBox.innerHTML = peopleHtml + list.map(function (a) {
+            var aiRow = '<div class="sug ai-row" data-ai="' + esc(q) + '"><span class="av av-letter" style="width:36px;height:36px;font-size:13px;flex-shrink:0">AI</span><div><b>Ask the AI</b><small>' + esc(q) + '</small></div></div>';
+            sBox.innerHTML = aiRow + peopleHtml + list.map(function (a) {
               mediaById[mkey(a)] = a;
               var meta = [a.format ? a.format.replace(/_/g, ' ') : '', a.seasonYear || ''].filter(Boolean).join(' - ');
               return '<div class="sug opendetail" data-id="' + mkey(a) + '"><img src="' + esc(a.coverImage.large) + '" alt=""><div><b>' + esc(a.title.english || a.title.romaji) + '</b><small>' + esc(meta) + '</small></div></div>';
@@ -363,6 +373,8 @@
     sInput.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSug(); } });
     topForm.addEventListener('submit', function () { sSeq++; closeSug(); });
     sBox.addEventListener('click', function (e) {
+      var ai = e.target.closest('.sug[data-ai]');
+      if (ai && window.AWN && window.AWN.askAI) { window.AWN.askAI(ai.getAttribute('data-ai')); }
       var person = e.target.closest('.sug[data-uid]');
       if (person && window.AWN && window.AWN.openUser) { window.AWN.openUser(person.getAttribute('data-uid')); }
       if (e.target.closest('.sug')) { sBox.style.display = 'none'; }
