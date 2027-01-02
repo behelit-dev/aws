@@ -87,6 +87,7 @@
       <button type="button" data-mode="MANGA">Manga</button>
       <button type="button" data-mode="WEB">Web</button>
       <button type="button" data-mode="PEOPLE">People</button>
+      <button type="button" data-mode="AI">AI</button>
     </div>
 
     <div class="trend" id="trend" style="display:none">
@@ -97,6 +98,7 @@
 
   <footer>AWN - Anime World News. An independent fan project. Anime data from AniList.</footer>
 
+  <script src="brand.js"></script>
   <script>
     // If this page lives on its own subdomain, put the main site's full address here,
     // for example 'https://yourname.com/'. Keep it empty while both are in the same folder.
@@ -145,7 +147,7 @@
 
     function ask() {
       var q = input.value.trim();
-      if (mode === 'WEB' || q.length < 2) { seq++; closeSug(); return; }
+      if (mode === 'WEB' || mode === 'AI' || q.length < 2) { seq++; closeSug(); return; }
       var my = ++seq;
       if (mode === 'PEOPLE') {
         people(q).then(function (list) {
@@ -193,6 +195,7 @@
       var q = input.value.trim();
       if (!q) { input.focus(); return; }
       var enc = encodeURIComponent(q);
+      if (mode === 'AI') { window.location.href = MAIN + 'index.html?ask=' + enc; return; }
       if (mode === 'PEOPLE') { window.location.href = rows[0] ? rows[0].href : MAIN + 'index.html?q=' + enc; return; }
       if (mode === 'WEB') { window.location.href = MAIN + 'search.html?q=' + enc; }
       else { window.location.href = MAIN + 'index.html?q=' + enc + (mode === 'MANGA' ? '&type=MANGA' : ''); }
@@ -203,7 +206,7 @@
       if (!b) { return; }
       mode = b.getAttribute('data-mode');
       Array.prototype.forEach.call($('modes').children, function (x) { x.classList.toggle('on', x === b); });
-      input.placeholder = mode === 'WEB' ? 'Search the web...' : mode === 'PEOPLE' ? 'Find people by AWN name...' : mode === 'MANGA' ? 'Search manga...' : 'Search anime...';
+      input.placeholder = mode === 'AI' ? 'Ask the AI anything about anime...' : mode === 'WEB' ? 'Search the web...' : mode === 'PEOPLE' ? 'Find people by AWN name...' : mode === 'MANGA' ? 'Search manga...' : 'Search anime...';
       closeSug();
       if (input.value.trim().length >= 2) { ask(); }
       input.focus();
