@@ -127,6 +127,11 @@
     if (panel.classList.contains('open')) { start(); $('ai-input').focus(); }
   };
   $('ai-x').onclick = function () { panel.classList.remove('open'); };
+
+  // Lets the search bars ask the assistant a question
+  A.askAI = function (q) { panel.classList.add('open'); start(); ask(q); };
+  var askParam = new URLSearchParams(window.location.search).get('ask');
+  if (askParam) { setTimeout(function () { A.askAI(askParam); }, 600); }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { panel.classList.remove('open'); } });
   $('ai-form').addEventListener('submit', function (e) {
     e.preventDefault();
